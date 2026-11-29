@@ -1,0 +1,40 @@
+file	group	description
+pochuev_10gon.txt	known	G. Pochuev's 10-gon (integer coordinates; the source divides them by 1200)
+paloviita_P30.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 30
+paloviita_P100.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 100
+paloviita_P1000.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 1000
+paloviita_P10000.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 10000
+rectangle_10x1.txt	sharpness	the thin rectangle 10 x 1: s = nu = 1 (a sliding family of squares)
+adversary_family_beads.txt	adversary family	best polygon of the family "beads": disks joined by corridors
+adversary_family_fractal.txt	adversary family	best polygon of the family "fractal": Koch curves and rough blobs
+adversary_family_lens.txt	adversary family	best polygon of the family "lens": random polylines above and below, thin ends
+adversary_family_pochuev.txt	adversary family	best polygon of the family "pochuev": Pochuev's 10-gon, mirrored copies, islands
+adversary_family_rooms_island.txt	adversary family	best polygon of the family "rooms_island": a room with an island joined by a corridor
+adversary_family_rooms_parallel.txt	adversary family	best polygon of the family "rooms_parallel": P(m) with the slit ends moved apart
+adversary_family_rooms_wedge.txt	adversary family	best polygon of the family "rooms_wedge": P(m) with the slits opened to a wedge
+adversary_family_spiral.txt	adversary family	best polygon of the family "spiral": Archimedean spiral bands
+adversary_family_zigzag.txt	adversary family	best polygon of the family "zigzag": bands of constant width with mitered bends
+adversary_anneal_fat_3.txt	adversary annealing	annealing from a random fat 14-gon
+adversary_anneal_lens_7.txt	adversary annealing	annealing from a random lens
+adversary_anneal_pochuev_1.txt	adversary annealing	annealing from Pochuev's 10-gon, seed 1
+adversary_anneal_pochuev_2.txt	adversary annealing	annealing from Pochuev's 10-gon, seed 2
+adversary_anneal_pochuev_2_6.txt	adversary annealing	annealing from the best polygon of an earlier review
+adversary_anneal_comb_4.txt	adversary annealing	annealing from a disk with 5 slits
+adversary_anneal_family_zigzag_5.txt	adversary annealing	annealing from the best bent band
+adversary_anneal_fat_33_local.txt	adversary annealing	annealing (score for local squares) from a random fat 14-gon
+adversary_anneal_lens_7_32_local.txt	adversary annealing	annealing (score for local squares) from lens_7
+adversary_anneal_pochuev_2_31_local.txt	adversary annealing	annealing (score for local squares) from pochuev_2
+adversary_anneal_rect_34.txt	adversary annealing	annealing from a 6 x 1 rectangle with 8 extra vertices
+chain_1.txt	chain certificate	census polygon with no structural case; certified by the chain inequality (scripts/chain_certificate.py)
+chain_2.txt	chain certificate	census polygon with no structural case; certified by the chain inequality (scripts/chain_certificate.py)
+census_BE_1.txt	census sample	census polygon; first case of the procedure: BE (band end)
+census_BE_2.txt	census sample	census polygon; first case of the procedure: BE (band end)
+census_BE_3.txt	census sample	census polygon; first case of the procedure: BE (band end)
+census_CH.txt	census sample	census polygon; first case of the procedure: CH (chain theorem)
+census_PE.txt	census sample	census polygon; first case of the procedure: PE (pointed end)
+census_thin_BE.txt	census sample	census polygon; first case of the procedure: BE (band end); a thin polygon with s/nu = 1.0000
+census_thin_N3.txt	census sample	census polygon; first case of the procedure: N3 (slab lemma); a thin polygon with s/nu = 1.0000
+census_chamber_F.txt	census sample	census polygon; first case of the procedure: F (funnel); has sliding families
+census_G6_blob.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random blob
+census_G6_star_1.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random star
+census_G6_star_2.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random star

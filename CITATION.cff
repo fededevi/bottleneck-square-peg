@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The bottleneck conjecture for inscribed squares"
+type: software
+authors:
+  - family-names: Devigili
+    given-names: Federico
+date-released: 2026-11-29
+url: "https://github.com/fededevi/bottleneck-square-peg"
+repository-code: "https://github.com/fededevi/bottleneck-square-peg"
+license: CC-BY-4.0

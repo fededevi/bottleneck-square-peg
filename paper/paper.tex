@@ -1,0 +1,1064 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Lean names may break after an underscore.
+\newcommand{\lean}[1]{{\def\_{\textunderscore\allowbreak}\texttt{#1}}}
+% A Lean theorem of the formalization, with the citation of the code.
+\newcommand{\leanthm}[1]{\lean{#1}~\cite{LeanCode}}
+\emergencystretch=2em
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\cross}{\operatorname{cr}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{The bottleneck conjecture for inscribed squares}
+\author{Federico Devigili}
+\date{November 2026}
+
+\begin{document}
+\begin{abstract}
+The square peg problem of Toeplitz asks whether every Jordan curve in the plane contains the four
+vertices of a square. A lower bound on the size of an inscribed square that survives
+approximation would solve it. The bound in terms of the largest inscribed disk (the big peg
+conjecture) is false, by recent examples of Paloviita. We introduce the \emph{bottleneck width}
+$\nu(\gamma)$ of a Jordan curve, the smallest distance between two points of the curve that
+separate two large parts of it, and we conjecture that every Jordan curve has an inscribed square
+of side at least $c\,\nu(\gamma)$. A thin rectangle shows that $c \le 1$, and our computations
+found no polygon with a ratio below $1$. We prove in Lean~4 that this conjecture for smooth curves
+already implies the square peg theorem for all Jordan curves, including non-smooth ones; the Lean
+proof takes the classical approximation of a Jordan curve by smooth Jordan curves as a hypothesis.
+We prove in Lean the sharp form ($c = 1$) for convex curves: every inscribed square of a convex
+curve has side at least $\nu$. We prove in Lean several lemmas
+that give squares across a neck, and prove by hand, with exact and interval arithmetic, that the
+three-room polygons $P(m)$ of Paloviita satisfy the form $c = 1$ for every integer $m \ge 30$. We
+show that no local form of the conjecture holds at the narrowest neck, and we compare the
+conjecture with the trapped-ball conjecture of Paloviita. This note does not prove the square peg
+conjecture.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{Jordan curve} is a subset of the plane homeomorphic to a circle. A square is
+\emph{inscribed} in a set $S$ if its four vertices are distinct and lie in $S$. The square peg
+problem of Toeplitz~\cite{Toeplitz} (1911) asks whether every Jordan curve has an inscribed
+square. The answer is yes for convex curves (Emch~\cite{Emch} for convex curves that are smooth
+enough; the general convex case follows by a limit argument), for smooth curves
+(Schnirelmann~\cite{Schnirelmann}), for locally monotone curves, a class that contains the
+polygons and the convex curves (Stromquist~\cite{Stromquist}), for curves that are close to a
+$C^2$ curve in a quantitative sense (Chambers~\cite{Chambers}), for unions of two Lipschitz graphs
+with constants less than $1$ (Tao~\cite{Tao}; Greene and Lobb~\cite{GreeneLobbGraphs} extend
+this to constants less than $1 + \sqrt2$), and for curves in an annulus with ratio of radii at
+most $1+\sqrt2$ (Matschke~\cite{Matschke}). For polygons there is also a combinatorial proof with
+a parity count (Pak~\cite{Pak}). Every Jordan curve has an inscribed rectangle (a theorem of
+Vaughan; see~\cite{Meyerson} and the survey~\cite{MatschkeSurvey}). Every smooth Jordan curve
+inscribes a rectangle of every aspect ratio, and a copy of every cyclic quadrilateral up to
+orientation-preserving similarity (Greene and Lobb~\cite{GreeneLobbRect,GreeneLobbCyclic}; see
+also Hugelmeyer~\cite{Hugelmeyer} and, for convex curves, Akopyan and
+Avvakumov~\cite{AkopyanAvvakumov}). Greene and Lobb~\cite{GreeneLobbFloer} give results of a
+quantitative kind, with conditions on the area. Recent preprints, which are not yet
+refereed, go much further with microlocal sheaf theory: Asano and Ike~\cite{AsanoIkeRect} prove
+that every rectifiable Jordan curve, and every locally monotone one, inscribes a rectangle of each
+aspect ratio, so in particular a square; Li and Pan~\cite{LiPan} extend this to curves of finite
+$p$-variation with $p < 2$; and Asano and Ike~\cite{AsanoIkeLiouville} extend it to the larger
+class of Liouville regular curves, which contains the boundaries of many domains with fractal
+boundary. See the surveys of
+Matschke~\cite{MatschkeSurvey,Matschke} and the work of Schwartz~\cite{Schwartz}. The general case
+of the square peg problem is open. The approach of the present note is different: it asks
+for a size bound that survives approximation, and it does not use the regularity of the curve.
+
+The standard approach approximates a Jordan curve $\gamma$ by nice curves $\gamma_n$. Each
+$\gamma_n$ has an inscribed square $Q_n$, and a limit of the $Q_n$ is a square of $\gamma$,
+unless the $Q_n$ shrink to a point. So a lower bound on the size of an inscribed square, which
+does not depend on $n$, solves the problem.
+
+The \emph{big peg conjecture}, which Paloviita~\cite{Paloviita} attributes to
+Schwartz~\cite{SchwartzBull}, bounds the size of an inscribed square from below by the radius of
+the largest disk inside the curve. For convex curves such a bound holds with a sharp constant: each inscribed square has half-diagonal at least the radius of each disk inside the
+convex set. For general curves it is false. Paloviita~\cite{Paloviita} gives polygons $P(m)$
+made of three large rooms around a small hub. The disk inside $P(m)$ grows without limit, but the
+only inscribed square has side below $37$ for every large $m$.
+
+Pettersson, Tverberg and \"Osterg\aa rd~\cite{PTO} state a lattice analogue, their Conjecture~C:
+a Jordan curve $J$ made of unit edges of the integer grid contains four lattice points that are
+the vertices of a square of side at least $i(J)/\sqrt2$, where $i(J)$ is the side of a largest open
+axis-parallel square in the bounded component of the complement of $J$. A grid curve with $38$
+corners, built with the same idea of rooms joined by narrow passages, has $i(J) = 10$, and its
+largest inscribed lattice square has side $\sqrt{41} < 10/\sqrt2$. So Conjecture~C is false. The
+curve and an exact check are in~\cite{GridCE}; this claim is not part of the present note.
+
+The rooms of $P(m)$ meet through narrow doorways and slits. The disk bound fails because it does
+not see these narrow places. The bottleneck width measures them.
+
+\subsection*{Results and status}
+Section~\ref{sec:width} defines the bottleneck width and proves its basic properties.
+Section~\ref{sec:reduction} states the conjecture and proves that it implies the square peg
+theorem (Theorem~\ref{thm:reduction}). Section~\ref{sec:sanity} checks the conjecture on circles,
+thin rectangles and curves in an annulus. Sections~\ref{sec:convex}--\ref{sec:local} prove the
+convex case and local lemmas, Section~\ref{sec:byhand} and the appendices give the results proved
+by hand, and Sections~\ref{sec:evidence}--\ref{sec:trapped} give the computational evidence, an
+example that rules out local forms of the conjecture, and a comparison with the trapped-ball
+conjecture of Paloviita~\cite{PaloviitaTrapped}.
+
+Each result marked ``Lean'' is formalized in Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}; the
+code is~\cite{LeanCode}, and we name the Lean theorem each time. Theorem~\ref{thm:pm} is
+proved by hand, with computer-assisted exact and interval arithmetic. Claim~\ref{thm:chain} has
+only a proof sketch. Neither is formalized.
+
+\section{The bottleneck width}\label{sec:width}
+
+\begin{definition}\label{def:neck}
+Let $\gamma$ be a Jordan curve with diameter $D$, and let $0 < \alpha \le 1$. Two points
+$x \ne y$ of $\gamma$ form a \emph{neck pair} if each of the two closed arcs of $\gamma$ between
+$x$ and $y$ contains a point at distance at least $\alpha D$ from $x$. The \emph{bottleneck width}
+$\nu_\alpha(\gamma)$ is the infimum of $|x - y|$ over neck pairs. We write $\nu = \nu_{1/4}$.
+\end{definition}
+
+The condition is measured from $x$, so it is not symmetric; the infimum is the same if a pair is
+also allowed to qualify from $y$, because the pair $(y,x)$ is then a neck pair. A neck pair is a
+narrow place that separates two large parts of the curve (Figure~\ref{fig:neck}). A small dent or
+a thin spike does not give a neck pair, because one of its two arcs stays close to $x$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[thick] plot[smooth cycle, tension=0.6] coordinates {
+    (0,0.25) (-0.6,0.35) (-1.2,1.0) (-2.2,1.2) (-3.3,0.6) (-3.4,-0.4) (-2.6,-1.2)
+    (-1.4,-1.0) (-0.6,-0.35) (0,-0.25) (0.6,-0.35) (1.4,-1.1) (2.4,-1.2) (3.4,-0.4)
+    (3.3,0.6) (2.2,1.2) (1.2,1.0) (0.6,0.35)};
+  \draw[dashed, gray] (0,0.25) circle (1.7);
+  \fill (0,0.25) circle (1.6pt) node[above] {$x$};
+  \fill (0,-0.25) circle (1.6pt) node[below] {$y$};
+  \fill (-3.4,-0.4) circle (1.6pt) node[left] {$z_1$};
+  \fill (3.4,-0.4) circle (1.6pt) node[right] {$z_2$};
+  \draw[->, gray] (0,0.25) -- (1.2,1.45) node[midway, above left] {\small $\alpha D$};
+\end{tikzpicture}
+\caption{A neck pair $(x,y)$. Each of the two arcs between $x$ and $y$ contains a point ($z_1$
+and $z_2$) outside the dashed disk of radius $\alpha D$ around $x$.}
+\label{fig:neck}
+\end{figure}
+
+In Lean we state the definition for a parametrization $\varphi \colon \R \to \C$ of period $1$:
+the parameters $s < t < s+1$ form a neck pair if each of the parameter arcs $[s,t]$ and
+$[t,s+1]$ contains a $u$ with $|\varphi(u) - \varphi(s)| \ge \alpha \diam \varphi(\R)$, and
+$\nu_\alpha(\varphi)$ is the infimum of $|\varphi(s) - \varphi(t)|$ over neck pairs
+(\lean{IsNeckPair}, \lean{neckWidth} in~\cite{LeanCode}). Here $\diam$ is \lean{Metric.diam}
+of the range. Mathlib gives the value $0$ for an unbounded set, but this case does not occur,
+because the range of a continuous periodic map is compact. For an injective parametrization of a
+Jordan curve this is Definition~\ref{def:neck}. A map $\varphi$ is a \emph{Jordan
+parametrization} if it is continuous, has period $1$ and is injective on $[0,1)$.
+
+\begin{proposition}\label{prop:basic}
+Let $\varphi$ be a Jordan parametrization of a Jordan curve $\gamma$ of diameter $D$, and let
+$0 < \alpha \le 1$.
+\begin{enumerate}
+\item \emph{(Lean)} $\nu_\alpha(\gamma) > 0$ (\leanthm{neckWidth\_pos}).
+\item \emph{(Lean)} If two adjacent vertices $\varphi(s) = z+w$ and $\varphi(t) = z+iw$ of a square
+form a neck pair $(s,t)$, then $\nu_\alpha \le \sqrt2\,|w|$, the side of the square
+(\leanthm{neckWidth\_le\_side}).
+\item \emph{(Lean, diameter guard)} Let $c \le s \le d \le t \le c+1$ with $s < t < s+1$. If
+$|\varphi(c) - \varphi(s)| \ge \alpha D$ and $|\varphi(d) - \varphi(s)| \ge \alpha D$, then
+$(s,t)$ is a neck pair (\leanthm{isNeckPair\_of\_guard}).
+\item If $\alpha \le 1/2$, then $\nu_\alpha \le \alpha D$ (for $\alpha = 1/4$ in Lean:
+\leanthm{neckWidth\_le\_quarter\_diam}). For a circle, $\nu_\alpha = \alpha D$.
+\item $\nu_\alpha$ does not change under translations and rotations, it is homogeneous of degree
+$1$ under scaling, and it is nondecreasing in $\alpha$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) follows from Lemma~\ref{lem:stable} below with $\gamma = \varphi$, together with the existence
+of a neck pair: if $\varphi(a), \varphi(b)$ realize the diameter with $a < b < a+1$, then $(a,b)$
+is a neck pair, because $\varphi(b)$ lies on both closed arcs.
+
+(2) $\nu_\alpha \le |\varphi(s)-\varphi(t)| = |w - iw| = \sqrt2\,|w|$.
+
+(3) The arc $[s,t]$ contains $d$, and the arc $[t,s+1]$ contains $c+1$, with
+$\varphi(c+1) = \varphi(c)$.
+
+(4) Let $x \in \gamma$. If $ab$ is a diameter, then $\max(|x-a|, |x-b|) \ge D/2$, so some $z \in
+\gamma$ has $|z-x| \ge D/2 \ge \alpha D$. Follow $\gamma$ from $x$ to $z$ along one arc. The
+distance to $x$ is continuous, so there is a first point $y$ on this arc with $|y-x| = \alpha D$.
+The closed arc from $x$ to $y$ contains $y$, and the other arc contains $z$. So $(x,y)$ is a neck
+pair, and $\nu_\alpha \le \alpha D$. For a circle, the distance to $x$ increases along each arc
+from $x$ up to the antipode. If $|x-y| < \alpha D$, then the shorter arc between $x$ and $y$ stays
+at distance at most $|x-y|$ from $x$, so $(x,y)$ is not a neck pair. Hence $\nu_\alpha = \alpha D$.
+
+(5) The first two claims are clear. Let $\alpha \le \alpha'$. A point at distance at least
+$\alpha' D$ from $x$ is at distance at least $\alpha D$, so each neck pair for $\alpha'$ is a neck
+pair for $\alpha$. The infimum for $\alpha$ is over a larger set, so $\nu_\alpha \le
+\nu_{\alpha'}$.
+\end{proof}
+
+\section{The conjecture and the reduction}\label{sec:reduction}
+
+\begin{conjecture}[The bottleneck conjecture]\label{conj:main}
+There is $c > 0$ such that every Jordan curve $\gamma$ has an inscribed square of side at least
+$c\,\nu(\gamma)$.
+\end{conjecture}
+
+The constant $c$ cannot exceed $1$: a thin rectangle has $\nu = w$, and its largest inscribed
+square has side $w$ (Section~\ref{sec:sanity}). Our computations (Section~\ref{sec:evidence})
+found no polygon with $s < \nu$. The closest polygons have $s/\nu - 1$ of order $10^{-6}$, and
+$\nu$ was computed in floating point, so the data do not exclude a sharp constant slightly below
+$1$. In Lean
+(\leanthm{neck\_bound}, stated with \lean{sorry}) the conjecture is stated for smooth Jordan
+parametrizations $\gamma$ (infinitely differentiable, of period $1$, injective on $[0,1)$, with
+$\gamma' \ne 0$): there is $c > 0$ such that for each such $\gamma$ there are $z, w \in \C$ with
+$|w| \ge c\,\nu(\gamma)$ and $z \pm w, z \pm iw \in \gamma(\R)$. Here $|w|$ is the half-diagonal,
+so the constant differs from Conjecture~\ref{conj:main} by the factor $\sqrt2$. Since
+$\nu(\gamma) > 0$, the bound forces $w \ne 0$. The forms for smooth curves, for polygons and for
+all Jordan curves are probably equivalent by approximation; we do not prove this, except for the
+implication of Theorem~\ref{thm:reduction}.
+
+\emph{The choice of $\alpha$.} By Proposition~\ref{prop:basic}(5), the conjecture for
+$\nu_{\alpha'}$ implies the conjecture for $\nu_\alpha$ when $\alpha \le \alpha'$, so a larger
+$\alpha$ gives a stronger statement. Lemma~\ref{lem:stable} holds for every $\alpha > 0$, and the
+proof of Theorem~\ref{thm:reduction} works without change for each fixed $\alpha \in (0,1]$; the
+Lean theorem is stated for $\alpha = 1/4$. The thin rectangle shows $c \le 1$ for this value when
+$L \ge 4w$. All our computations use $\alpha = 1/4$. We did not study how the best constant
+depends on $\alpha$.
+
+The key step of the reduction is that neck pairs do not collapse under uniform approximation.
+
+\begin{lemma}[Lean: \leanthm{neckPair\_norm\_lower\_bound}]\label{lem:stable}
+Let $\varphi$ be a Jordan parametrization and $\alpha > 0$. There are $\eta, d > 0$ such that
+for every map $\gamma\colon\R\to\C$ of period $1$ with $|\gamma(t) - \varphi(t)| \le \eta$ for all
+$t$, every neck pair $(s,t)$ of $\gamma$ satisfies $|\gamma(s) - \gamma(t)| \ge d$. The map
+$\gamma$ need not be continuous.
+\end{lemma}
+
+\begin{proof}
+Let $D = \diam \varphi(\R)$; $D > 0$ because $\varphi$ is injective on $[0,1)$. By uniform
+continuity of $\varphi$ on $[0,2]$ there is $\varepsilon_0 > 0$ with
+$|\varphi(a) - \varphi(b)| < \alpha D/2$ when $a, b \in [0,2]$ and $|a-b| < \varepsilon_0$. Let
+$\varepsilon = \min(\varepsilon_0, 1/2)$ and
+\[
+\rho = \min\{|\varphi(a) - \varphi(b)| : a \in [0,1],\ a + \varepsilon \le b \le a + 1 - \varepsilon\}.
+\]
+The minimum exists by compactness, and $\rho > 0$ because $b - a$ is not an integer and $\varphi$
+is injective modulo $1$. Put $\eta = \min(\rho/4,\ \alpha D/(8(1+\alpha)))$ and $d = \rho/2$.
+
+Let $\gamma$ be as in the statement. By the triangle inequality,
+$\bigl||\gamma(a) - \gamma(b)| - |\varphi(a) - \varphi(b)|\bigr| \le 2\eta$ for all $a,b$, and
+$\diam\gamma(\R) \ge D - 2\eta$. Let $(s,t)$ be a neck pair of $\gamma$; by periodicity we may
+assume $s \in [0,1)$.
+
+If $t - s < \varepsilon$, the far point $u \in [s,t]$ satisfies $|u - s| < \varepsilon$, so
+$|\gamma(u) - \gamma(s)| < \alpha D/2 + 2\eta$. But $|\gamma(u) - \gamma(s)| \ge
+\alpha\diam\gamma(\R) \ge \alpha D - 2\alpha\eta$. Together, $2\eta(1+\alpha) > \alpha D/2$,
+which contradicts $\eta \le \alpha D/(8(1+\alpha))$. If $t - s > 1 - \varepsilon$, the same
+argument applies to the far point $v \in [t, s+1]$ and the endpoint $s+1$, with
+$\gamma(s+1) = \gamma(s)$. In the remaining case $(s,t)$ lies in the compact set of the definition
+of $\rho$, so $|\gamma(s) - \gamma(t)| \ge \rho - 2\eta \ge \rho/2 = d$.
+\end{proof}
+
+\begin{theorem}[Lean: \leanthm{toeplitz\_of\_neck\_bound}]\label{thm:reduction}
+Assume:
+\begin{enumerate}
+\item[(A)] every Jordan curve $S$ has a Jordan parametrization $\varphi$ with $\varphi(\R) = S$ such
+that for every $\eta > 0$ there is a smooth Jordan parametrization $\gamma$ with
+$|\gamma(t) - \varphi(t)| \le \eta$ for all $t$;
+\item[(B)] the Lean form of Conjecture~\ref{conj:main} for smooth Jordan parametrizations.
+\end{enumerate}
+Then every Jordan curve has an inscribed square.
+\end{theorem}
+
+\begin{proof}
+Let $S$ be a Jordan curve, and let $\varphi$ be as in (A). Lemma~\ref{lem:stable} with
+$\alpha = 1/4$ gives $\eta, d > 0$. By (A) choose smooth Jordan parametrizations $\gamma_n$ with
+$|\gamma_n(t) - \varphi(t)| \le \min(\eta, 1/(n+1))$. Each $\gamma_n$ is continuous and has a neck
+pair (proof of Proposition~\ref{prop:basic}(1)), so $\nu(\gamma_n) \ge d$ by
+Lemma~\ref{lem:stable}. By (B), $\gamma_n$ has an inscribed square with center $z_n$ and
+half-diagonal vector $w_n$, $|w_n| \ge c\,d$. The $z_n, w_n$ are bounded, because the vertices lie
+within distance $1$ of the compact set $S$. Pass to a subsequence with $z_n \to z$, $w_n \to w$.
+Each vertex of the $n$-th square is within $1/(n+1)$ of $S$, and $S$ is closed, so
+$z \pm w, z \pm iw \in S$. Finally $|w| \ge c\,d > 0$, so the four limit vertices are distinct.
+\end{proof}
+
+The Lean proof combines Lemma~\ref{lem:stable} and the limit lemma
+\leanthm{hasInscribedSquare\_of\_tendsto}. It uses only the standard axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{remark}[The approximation hypothesis]
+Hypothesis (A) is a classical fact; it is an explicit hypothesis in Lean because the needed
+complex analysis is not in Mathlib. One proof: let $\Omega$ be the bounded component of
+$\C \setminus S$ and $f$ a conformal map of the unit disk onto $\Omega$. By the theorem of
+Carath\'eodory (see~\cite[Chapter~2]{Pommerenke}), $f$ extends to a homeomorphism of the closed
+disk onto $\overline\Omega$. Put $\varphi(t) = f(e^{2\pi i t})$ and $\gamma_r(t) = f(re^{2\pi i
+t})$ for $r < 1$. Each $\gamma_r$ is real analytic, of period $1$, injective on $[0,1)$, and has
+$\gamma_r'(t) = 2\pi i r e^{2\pi i t} f'(re^{2\pi i t}) \ne 0$. Since $f$ is uniformly continuous
+on the closed disk, $\gamma_r \to \varphi$ uniformly as $r \to 1$.
+\end{remark}
+
+\begin{remark}
+For this method of proof, uniform convergence as parametrized curves is needed. The boundaries of the thin annular sectors
+$\{1-w \le |z| \le 1,\ w \le \arg z \le 2\pi\}$ converge to the unit circle in the Hausdorff
+distance as $w \to 0$, but their bottleneck widths tend to $0$: a pair across the band, in its
+middle, is a neck pair. This is a limitation of the method, not a statement about
+Hausdorff approximation in general.
+\end{remark}
+
+\section{Sanity checks}\label{sec:sanity}
+
+The form $c = 1$ of the conjecture holds trivially for each curve with an inscribed square of
+side at least $D/4$, because $\nu \le D/4$ by Proposition~\ref{prop:basic}(4). The examples below
+use this observation or the exact value of $\nu$.
+
+\begin{example}[Circles]
+For a circle of diameter $D$, $\nu = D/4$ by Proposition~\ref{prop:basic}(4). Every inscribed
+square has half-diagonal $D/2$ and side $D/\sqrt2 = 2\sqrt2\,\nu$. So the conjecture holds with
+room to spare.
+\end{example}
+
+\begin{example}[Thin rectangles: the constant $1$ is sharp]
+Let $R$ be the boundary of a $w \times L$ rectangle with $L \ge 4w$; its diameter is
+$D = \sqrt{L^2 + w^2} > 4w$, so $D/4 > w$. We claim $\nu = w$. The two midpoints of the long sides
+form a neck pair at distance $w$: each arc between them contains two corners at distance
+$\sqrt{L^2/4 + w^2} \ge L/2 \ge (L+w)/4 \ge D/4$. Conversely, let $|x-y| < w$. Then $x$ and $y$ lie on
+one side or on two adjacent sides, because points on opposite sides are at distance at least $w$.
+The arc between them along that side, or around the common corner, stays at distance at most
+$|x-y| < D/4$ from $x$, since the distance to $x$ is convex along each segment. So $(x,y)$ is not a
+neck pair, and $\nu = w$. The largest inscribed square has side $w$: a square with its vertices in
+the strip of width $w$ lies in the strip, and a square of side $s$ has width at least $s$ in every
+direction; the axis-parallel $w \times w$ square is inscribed. So $s = \nu$, and $c \le 1$ in
+Conjecture~\ref{conj:main}.
+\end{example}
+
+\begin{example}[Convex curves]
+For the boundary of a compact convex set with interior points, every inscribed square has
+side at least $\nu$ (Theorem~\ref{thm:convex} below). So the form $c = 1$ holds.
+\end{example}
+
+\begin{example}[Curves in an annulus]
+A theorem of Matschke~\cite{Matschke} (Theorem~1.3 of arXiv:1001.0186) states: a closed curve in the annulus
+$\{r \le |z| \le (1+\sqrt2)r\}$ that represents a generator of its fundamental group inscribes a
+square of side at least $\sqrt2\,r$ (we state it scaled). For a Jordan curve $\gamma$ of this kind,
+$D \le 2(1+\sqrt2)r$ and $\nu \le D/4$ by Proposition~\ref{prop:basic}(4), so
+\[
+\frac{s}{\nu} \ge \frac{\sqrt2\,r}{(1+\sqrt2)r/2} = 4 - 2\sqrt2 \approx 1.17 .
+\]
+So the conjecture with $c = 1$ holds for these curves, as a consequence of Matschke's theorem.
+\end{example}
+
+\section{Convex curves}\label{sec:convex}
+
+For convex curves the sharp form of the conjecture holds.
+
+\begin{theorem}[Lean: \leanthm{neckWidth\_le\_longSide\_of\_convex},
+\leanthm{neckWidth\_le\_side\_of\_square\_of\_convex},
+\leanthm{exists\_square\_neckWidth\_le\_of\_convex}]\label{thm:convex}
+Let $K \subset \C$ be compact and convex with interior points, and let $\varphi$ be a continuous map
+of period $1$ with $\varphi(\R) = \partial K$; we write $\nu = \nu_{1/4}(\varphi)$.
+\begin{enumerate}
+\item Every rectangle with its four vertices on $\partial K$ has its longer side at least $\nu$.
+\item Every inscribed square of $\partial K$ has side at least $\nu$.
+\item $\partial K$ has an inscribed square of side at least $\nu$.
+\end{enumerate}
+\end{theorem}
+
+The constant is sharp by the thin rectangle (Section~\ref{sec:sanity}). The map $\varphi$ need not be
+injective. Part (3) follows from part (2) and the theorem of Emch~\cite{Emch}, which is proved in
+Lean (\leanthm{hasInscribedSquare\_of\_convex}; the formalization comes from~\cite{ConvexRepo}). The
+proof uses one fact about corners of convex sets.
+
+\begin{lemma}[Corner lemma; Lean: \leanthm{not\_beyond\_corner}]\label{lem:corner}
+Let $K$ be convex, let $a \in K$, and let $n \ne 0$ satisfy $\langle z - a, n\rangle \le 0$ for all
+$z \in K$. Let $b, c \in K \setminus \{a\}$ with $\langle b - a, c - a\rangle = 0$. Then no $z \in K$
+satisfies both $\langle z - a, b - a\rangle < 0$ and $\langle z - a, a - c\rangle > 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $z$ satisfies both. Put $s = |b - a|$, $h = |c - a|$, $\xi = \langle z - a, b -
+a\rangle/s < 0$ and $\eta = \langle z - a, a - c\rangle/h > 0$. Let $N = 1 - \xi/s + \eta/h$ and
+$\lambda = 1/N$, $\mu = -\xi/(sN)$, $\kappa = \eta/(hN)$. These are positive with sum $1$, and
+$\lambda(z - a) + \mu(b - a) + \kappa(c - a) = 0$, as the two coordinates in the orthonormal frame
+$(b-a)/s$, $(a-c)/h$ show. The scalar product with $n$ is a sum of three terms $\le 0$ with positive
+weights, and it is $0$. So $\langle b - a, n\rangle = \langle c - a, n\rangle = 0$. Since $b - a$ and
+$c - a$ are orthogonal and nonzero, $n = 0$, a contradiction.
+\end{proof}
+
+Every point of $\partial K$ has such a normal $n$ (a support line), because $K$ is convex with
+interior points. Let $R$ be a rectangle with its vertices on $\partial K$, let $a, b$ be the ends of
+one side, of length $s$, and use the frame with origin $a$, the first axis $X$ along $b - a$ and the
+second axis $Y$ pointing away from $R$. Lemma~\ref{lem:corner} at $a$ (with $b$ and the other
+neighbour $c$ of $a$) and at $b$ gives the following \emph{half-strip property}: every $z \in K$ with
+$Y(z) > 0$ has $0 \le X(z) \le s$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:convex}]
+Let $D$ be the diameter and $r = D/4$, and let $R$ have sides $s_1, s_2 > 0$ and diagonal $d$.
+
+\emph{Case $d \le 2r$.} Let $o$ be the center of $R$ and $p, q \in \partial K$ with $|p - q| = D$.
+Since $|p - o| + |q - o| \ge 4r$, we may assume $|p - o| \ge 2r > d/2$, so $p$ lies outside $R$ and
+strictly beyond the line of one side $ab$. Take the frame above for this side: $a = (0,0)$, $b =
+(s,0)$, the other vertices $(0,-h)$ and $(s,-h)$, $o = (s/2, -h/2)$, $s^2 + h^2 = d^2$, and $Y(p) > 0$.
+
+(i) By the half-strip property, $(X(p) - s/2)^2 \le s^2/4$, so $(Y(p) + h/2)^2 \ge |p - o|^2 - s^2/4
+\ge 4r^2 - s^2/4$. Since $4r^2 - s^2/4 - (r + h/2)^2 = 3r^2 - rh - d^2/4 > 0$ for $h < d \le 2r$, we get
+$Y(p) > r$.
+
+(ii) Let $Y^* = \max_{\partial K} Y \ge Y(p) > r$, attained at $f$, and $t = Y^* - r \in (0, Y^*)$.
+Choose $g \in \partial K$ with $Y(g) < t$ as in (iv). Write $g = \varphi(\alpha)$ and $f =
+\varphi(\beta)$ with $\alpha < \beta < \alpha + 1$. The intermediate value theorem for $Y \circ
+\varphi$ gives $\sigma \in (\alpha, \beta)$ and $\tau \in (\beta, \alpha + 1)$ with $Y(z_1) = Y(z_2) =
+t$, where $z_1 = \varphi(\sigma)$ and $z_2 = \varphi(\tau)$.
+
+(iii) Both $z_1, z_2$ have $Y = t > 0$, so by the half-strip property $|z_1 - z_2| = |X(z_1) -
+X(z_2)| \le s$.
+
+(iv) The arc $[\sigma, \tau]$ contains $f$, and $|z_1 - f| \ge Y(f) - Y(z_1) = r$. The arc $[\tau,
+\sigma + 1]$ contains $g$. If $Y^* \ge 2r$, take $g = a$: then $t \ge r$, $Y(a) = 0 < t$ and $|z_1 - a|
+\ge t \ge r$. If $Y^* < 2r$, take $g = q$. First $Y(q) < t$: otherwise $q$ lies in the half-strip with
+$0 < Y(q) \le Y^*$, so $16r^2 = |p - q|^2 < s^2 + 4r^2 \le 8r^2$, which is false. Second, $0 < Y(p) - t
+\le r$ gives $|z_1 - p| \le s + r$, so $|z_1 - q| \ge 4r - s - r \ge r$ because $s < d \le 2r$.
+
+By the diameter guard (Proposition~\ref{prop:basic}(3)), $(\sigma, \tau)$ is a neck pair, so $\nu \le
+|z_1 - z_2| \le s \le \max(s_1, s_2)$.
+
+\emph{Case $d > 2r$.} Then $\max(s_1, s_2) \ge d/\sqrt2 > r \ge \nu$ by
+Proposition~\ref{prop:basic}(4).
+
+This proves (1). A square has $s_1 = s_2$, which gives (2), and (3) follows from (2) and the theorem
+of Emch.
+\end{proof}
+
+The same method bounds $\nu$ by the width: for every unit vector $u$, $\nu$ is at most the width of
+$K$ in the direction $u$ (Lean: \leanthm{neckWidth\_le\_width}). An earlier version of this note
+proved only a square of half-diagonal at least $\nu/(2 + 2\sqrt5)$, with an inscribed disk and the
+sharp size bound \leanthm{le\_norm\_of\_square\_subset\_frontier\_sharp}; in Lean,
+\lean{neck\_bound\_of\_convex} is now a corollary of Theorem~\ref{thm:convex}.
+
+\section{Squares across a neck}\label{sec:local}
+
+The following lemmas give a square with two vertices on each of two walls, where the walls are
+graphs of functions. They are tools for a case analysis at a narrow neck. In this note they
+are not used to prove the conjecture for a class of curves, and Section~\ref{sec:fails} shows that
+an argument at the narrowest neck alone cannot suffice. The letter $h_0$ in the lemmas is a free
+parameter, not the bottleneck width. Each is proved in Lean with explicit vertices, and none uses the Jordan
+curve theorem, which is not in Mathlib. We write points of $\C$ as $x + iy$.
+
+\begin{lemma}[Straight wall; Lean: \leanthm{exists\_square\_straight\_wall}]\label{lem:straight}
+Let $a \le m \le b$, let $f$ be continuous on $[a,b]$, nondecreasing on $[a,m]$ and nonincreasing
+on $[m,b]$, with $f(a) = f(b)$ and $f(m) < h_0$. If $h_0 - f(a) \le b - a$, then there are $t$ and
+$S$ with $t, t+S \in [a,b]$, $S = h_0 - f(t) \ge h_0 - f(m)$, such that the points
+$t + if(t)$, $(t+S) + if(t+S)$, $(t+S) + ih_0$, $t + ih_0$ are the vertices of a square, in this
+cyclic order.
+\end{lemma}
+
+\begin{proof}
+On $[a,b]$, $f(a) \le f \le f(m)$. On $[a,m]$ let $g(t) = f(\min(t + h_0 - f(t), b)) - f(t)$. Then
+$g(a) \ge 0$, because $a + h_0 - f(a) \le b$ and $f \ge f(a)$, and $g(m) \le 0$, because $f \le
+f(m)$. The intermediate value theorem gives $t$ with $g(t) = 0$. If $t + h_0 - f(t) \le b$, then
+$f(t + S) = f(t)$ with $S = h_0 - f(t)$, and the axis-parallel square with bottom side from
+$t + if(t)$ to $t + S + if(t)$ and top side on the line $y = h_0$ works. Otherwise $f(t) = f(b) =
+f(a)$, so $f$ is constant on $[a,t]$, and $t' = b - (h_0 - f(a)) \in [a,t]$ has $f(t') = f(a)$ and
+$t' + h_0 - f(t') = b$; then $t'$ works.
+\end{proof}
+
+\begin{lemma}[Slab; Lean: \leanthm{exists\_square\_slab}]\label{lem:slab}
+Let $\sigma_A, \sigma_B \ge 0$ with $(1+\sigma_A)(1+\sigma_B) < 2$, let $h_0 > 0$,
+$T = h_0/(2 - (1+\sigma_A)(1+\sigma_B))$ and $L = (1+\sigma_A)T$. Let $f_A$ be
+$\sigma_A$-Lipschitz on $[-T,T]$ with $f_A \le 0 = f_A(0)$ there. Let $f_B$ be $\sigma_B$-Lipschitz
+on $[-L,L]$ with $f_B(0) = h_0$, nonincreasing on $[-L,0]$ and nondecreasing on $[0,L]$. Then there
+are $p, q \in [-T,T]$ and $r, t \in [-L,L]$ such that $p + if_A(p)$, $q + if_A(q)$, $r + if_B(r)$,
+$t + if_B(t)$ are the vertices of a square in this cyclic order, and its side is at least $h_0$.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  \draw[thick] plot[smooth, tension=0.6] coordinates {(-2,-0.3) (-1.2,-0.15) (-0.6,-0.05) (0,0)
+    (0.6,-0.1) (1.3,-0.2) (2,-0.15)};
+  \draw[thick] plot[smooth, tension=0.6] coordinates {(-2,1.6) (-1.2,1.35) (-0.55,1.15) (0,1)
+    (0.65,1.1) (1.3,1.3) (2,1.55)};
+  \draw[fill=gray!20] (-0.6,-0.05) -- (0.6,-0.1) -- (0.65,1.1) -- (-0.55,1.15) -- cycle;
+  \foreach \p in {(-0.6,-0.05),(0.6,-0.1),(0.65,1.1),(-0.55,1.15)} \fill \p circle (1.2pt);
+  \draw[<->, gray] (0,0) -- (0,1) node[midway, right] {\small $h_0$};
+  \node at (2.25,-0.15) {$f_A$};
+  \node at (2.25,1.55) {$f_B$};
+\end{tikzpicture}
+\caption{The slab lemma: a square with two adjacent vertices on each wall, side at least $h_0$.}
+\label{fig:slab}
+\end{figure}
+
+\begin{proof}
+Extend $f_A$ and $f_B$ by constants outside their intervals. For $x \in [-T,0]$ and $u \ge 0$, let
+$s = f_A(x+u) - f_A(x)$ and consider the square with vertices $P_1 = x + if_A(x)$, $P_2 = x + u +
+if_A(x+u)$, $P_3 = P_2 + i(P_2 - P_1)$, $P_4 = P_1 + i(P_2 - P_1)$, so $P_4 = (x - s) +
+i(f_A(x) + u)$. Let $F(x,u) = f_A(x) + u - f_B(x - s)$, which is zero exactly when $P_4$ is on the
+graph of $f_B$. Then $F(x,u) - F(x,v) \ge (1 - \sigma_A\sigma_B)(u - v)$ for $u \ge v$, $F(x,0) =
+f_A(x) - f_B(x) < 0$, and $F(x,T) \ge T(1 - \sigma_A - \sigma_B - \sigma_A\sigma_B) - h_0 = 0$ by the
+choice of $T$. So there is a unique root $u(x) \in [0,T]$, and it is Lipschitz in $x$. Let $H(x)$ be
+the height of $P_3$ minus $f_B$ at the abscissa of $P_3$. At $x = 0$ we have $P_1 = 0$, $s \le 0$,
+and the monotonicity of $f_B$ on $[0,L]$ gives $H(0) \le 0$. At a point $x_1 \in [-T,0]$ with
+$x_1 + u(x_1) = 0$ (it exists by the intermediate value theorem) we have $P_2 = 0$, and the
+monotonicity of $f_B$ on $[-L,0]$ gives $H(x_1) \ge 0$. A zero of $H$ between $x_1$ and $0$ gives
+the square. Its side is at least $u = f_B(x - s) - f_A(x) \ge h_0$. All four vertices stay in the
+windows, since $|s| \le \sigma_A u$ and $|x - s| \le L$.
+\end{proof}
+
+If the points $0$ and $ih_0$ of the two walls form a neck pair of a curve that contains both
+graphs, then $h_0 \ge \nu$, and the square of Lemma~\ref{lem:slab} has side at least $\nu$.
+
+\begin{lemma}[Funnel; Lean: \leanthm{exists\_square\_funnel}]\label{lem:funnel}
+Let $H \ge 0$, let $g_L, g_R$ be continuous on $[0,H]$, $g_L$ nondecreasing and $g_R$
+nonincreasing, with $g_L(0) < g_R(0)$ and $g_R(H) - g_L(H) \le H$. Let $P \subset \C$ contain the
+floor $[g_L(0), g_R(0)] \subset \R$ and the two walls $\{g_L(y) + iy\}$ and $\{g_R(y) + iy\}$,
+$y \in [0,H]$. Then there is $S \in (0,H]$ with $g_R(S) = g_L(S) + S$ such that the axis-parallel
+square with vertices $g_L(S)$, $g_L(S) + S$, $g_L(S) + S + iS$, $g_L(S) + iS$ has its four vertices
+in $P$. For each $h \in [0,H]$, $S \ge \min(h, g_R(h) - g_L(h))$.
+\end{lemma}
+
+\begin{proof}
+The width $w(y) = g_R(y) - g_L(y)$ is nonincreasing, and $w(y) - y$ is positive at $0$ and $\le 0$
+at $H$; the intermediate value theorem gives $S$ with $w(S) = S > 0$. The bottom vertices lie on
+the floor because $g_L(0) \le g_L(S)$ and $g_L(S) + S = g_R(S) \le g_R(0)$; the top vertices are
+$g_R(S) + iS$ and $g_L(S) + iS$. If $S < \min(h, w(h))$, then $S < h$, so $w(S) \ge w(h) > S$, a
+contradiction.
+\end{proof}
+
+So if the full-width chord at height $h$ is a neck pair of a curve that contains the floor and the
+walls, then $S \ge \min(h, \nu)$, and $S \ge \nu$ when $h \ge \nu$.
+
+\begin{lemma}[Band end; Lean: \leanthm{exists\_square\_band\_end}]\label{lem:bandend}
+Let $u_0 \le u_1$ and $\beta$ be real, let $w$ be continuous on $[u_0,\beta]$ and $h$ continuous on
+$w([u_0,u_1])$. Assume $w > 0$ and $u + w(u) \le \beta$ for $u \in [u_0,u_1]$, and let $S \subset
+\C$ contain the bottom wall $[u_0,\beta] \subset \R$, the top wall $\{x + iw(x) : x \in
+[u_0,\beta]\}$ and the end wall $\{h(y) + iy : y \in w([u_0,u_1])\}$. Call the free vertex $V(u) =
+u + w(u) + iw(u)$ \emph{inside} if $w(u) < w(u + w(u))$ and $u + w(u) < h(w(u))$. Let $V(u_0)$ be
+inside and $V(u_1)$ not inside. Then there is $u \in (u_0,u_1]$ such that $V(v)$ is inside for all
+$v \in [u_0,u)$ and the axis-parallel square with vertices $u$, $u + w(u)$, $V(u)$, $u + iw(u)$ has
+its four vertices in $S$. Moreover, if $h_0 \le w(x)$ for every $x \in (u_0,u_1]$ with $x \le u_0 +
+w(u_0)$, then $h_0 \le w(u)$.
+\end{lemma}
+
+\begin{proof}
+Apply the first-exit lemma below to $\phi(u) = w(u + w(u)) - w(u)$ and $\psi(u) = h(w(u)) - u -
+w(u)$. At the first zero $u$, either $\phi(u) = 0$ and $V(u) = u + w(u) + iw(u + w(u))$ is on the
+top wall, or $\psi(u) = 0$ and $V(u) = h(w(u)) + iw(u)$ is on the end wall. For the size bound,
+let $x \in (u_0, u]$ with $x > u_0 + w(u_0)$. The intermediate value theorem gives $y \in (u_0, x)$
+with $y + w(y) = x$; since $V(y)$ is inside, $w(y) < w(x)$. Each such backward step decreases the
+parameter by at least $\min_{[u_0,u_1]} w > 0$, so after finitely many steps the chain lands in
+$(u_0, u_0 + w(u_0)]$, where $w \ge h_0$. Along the chain $w$ increases, so $w(u) \ge h_0$.
+\end{proof}
+
+\begin{lemma}[First exit; Lean: \leanthm{exists\_first\_zero\_of\_two}]
+Let $\phi, \psi$ be continuous on $[a,b]$, both positive at $a$, and let one of them be $\le 0$ at
+$b$. Then there is $t \in (a,b]$ at which one of them is $0$ and the other is $\ge 0$, while both
+are positive on $[a,t)$.
+\end{lemma}
+
+This is the special case of a first-exit lemma for open sets (\leanthm{exists\_first\_exit}): a
+path that starts in an open set $U$ and ends outside has a first parameter on the frontier of $U$.
+
+\section{Localization}\label{sec:localization}
+
+\begin{lemma}[Safe set; Lean: \leanthm{safe\_disk}]\label{thm:safe}
+Let $S, S', K \subset \C$ with $S \setminus K = S' \setminus K$, and let any two points of $K$ be
+at distance at most $\sqrt2\,r$. Assume that no square with half-diagonal greater than $r$ has
+three vertices in $S \setminus K$ and its fourth vertex in $K$. Then a square with half-diagonal
+greater than $r$ has its four vertices in $S$ if and only if it has its four vertices in $S'$.
+\end{lemma}
+
+\begin{proof}
+Let $|w| > r$. Two distinct vertices of the square are at distance $\sqrt2|w|$ or $2|w|$, both
+greater than $\sqrt2\,r$, so at most one vertex lies in $K$ (\leanthm{at\_most\_one\_vertex}).
+Suppose that the four vertices lie in $S$. If one vertex were in $K$, the other three would lie in
+$S \setminus K$, which the hypothesis excludes. So all four vertices lie in $S \setminus K = S'
+\setminus K \subset S'$. The converse is the same argument with $S \setminus K$ written as $S'
+\setminus K$.
+\end{proof}
+
+So a change of a curve inside a small set that no ``near-square'' reaches cannot create or destroy
+large squares. A related parity rule appears in the research archive of
+Schulz~\cite{Schulz} (note v378).
+
+\section{Results proved by hand}\label{sec:byhand}
+
+The following two results are not formalized. Theorem~\ref{thm:pm} is proved by hand, with
+exact rational arithmetic and rational interval arithmetic for the finite parts
+(Appendix~\ref{app:pm}). Claim~\ref{thm:chain} has a proof sketch (Appendix~\ref{app:chain}).
+Some of its steps are not proved in full, so we state it as a claim.
+
+\begin{theorem}\label{thm:pm}
+For every integer $m \ge 30$, the polygon $P(m)$ of Paloviita has an inscribed square of side at
+least $\nu(P(m))$.
+\end{theorem}
+
+Paloviita's theorem also covers $m = 20$. Our criterion fails for $8 \le m \le 29$, so we make no
+claim there. The family $P(m)$ is far from extremal for the bottleneck conjecture: $s/\nu \approx
+15.8$ for large $m$ (Section~\ref{sec:evidence}). It defeats the disk bound, but it is not a
+near-counterexample to Conjecture~\ref{conj:main}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.075]
+  \fill[gray!15] (-32,3) -- (-3,-3) -- (-21,-1) -- (-26,-23) -- (4,-26) -- (3,-16) -- (7,-29)
+    -- (32,-30) -- (29,1) -- (9,0) -- (0,9) -- (4,25) -- (-36,25) -- cycle;
+  \draw[thick] (-32,3) -- (-3,-3) -- (-21,-1) -- (-26,-23) -- (4,-26) -- (3,-16) -- (7,-29)
+    -- (32,-30) -- (29,1) -- (9,0) -- (0,9) -- (4,25) -- (-36,25) -- cycle;
+  \draw[dashed] (2,-2) circle (12);
+  \node at (-15,14) {\small room};
+  \node at (18,-14) {\small room};
+  \node at (-12,-14) {\small room};
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[scale=0.11]
+  \draw[thick] (-26,-1.6) -- (-3,-3) -- (-26,-3);
+  \draw[thick] (2.2,-27) -- (3,-16) -- (3,-27);
+  \draw[thick] (27,0) -- (9,0) -- (0,9) -- (0,24);
+  \draw[fill=gray!25, opacity=0.8] (-20,-3) -- (3,-23) -- (23,0) -- (0,20) -- cycle;
+  \foreach \p in {(-20,-3),(3,-23),(23,0),(0,20)} \fill \p circle (1.5pt);
+  \node[left] at (-26,-2.3) {\small slit};
+  \node[below] at (2.6,-27) {\small slit};
+  \node[above left] at (-3,-3) {\small $v_1$};
+  \node[right] at (3,-16) {\small $v_5$};
+  \node[below] at (9,0) {\small $v_9$};
+  \node[left] at (0,9) {\small $v_{10}$};
+\end{tikzpicture}
+\caption{Left: the polygon $P(4)$ (three rooms around a hub, dashed). Right, schematic: the hub of
+$P(m)$ for large $m$, with the walls $e_1, e_5, e_8, e_{10}$ drawn in their limit directions and
+the limit hub square of side $\sqrt{929} \approx 30.48$. Each of the two slits is a thin wedge.
+The right panel is not to scale.}
+\label{fig:pm}
+\end{figure}
+
+\begin{claim}\label{thm:chain}
+Let $P$ be a pointed two-graph polygon (Appendix~\ref{app:chain}) that satisfies (H1), (H2) and
+(H3). Then $P$ has an inscribed square of side at least $\Lambda\,\nu(P)$ with
+\[
+\Lambda = \frac{1}{\sqrt{1+\sigma_A^2}}\left(1 - \frac{4\sigma_B\tau_A}{1 - \sigma_A\sigma_B -
+\sigma_B\tau_A}\right)_{+} ,
+\]
+and of side at least $\nu(P)$ if the lower wall is one segment. Let $\phi_A, \phi_B \ge 0$ be
+fixed piecewise linear functions on $[a,b]$ with $\phi_A + \phi_B > 0$ on $(a,b)$ and $\phi_A =
+\phi_B = 0$ at $a$ and $b$. Then the polygons $P_\varepsilon = \{(x,y) : a \le x \le b,\
+-\varepsilon\phi_A(x) \le y \le \varepsilon\phi_B(x)\}$ satisfy the hypotheses for small
+$\varepsilon$, and $s \ge \nu(1 - O(\varepsilon^2))$.
+\end{claim}
+
+\section{Evidence}\label{sec:evidence}
+
+We computed all inscribed squares of a polygon in exact rational arithmetic, including the
+sliding families of squares. We computed $\nu$ with a branch and bound in floating point, with a
+small safety margin. It gives an upper and a lower bound that agree to a relative tolerance of
+$10^{-9}$ near the ratio $1$, but it is not interval arithmetic. The directory \texttt{data/}
+of~\cite{LeanCode} contains the polygons named below, the tools and the scripts that recompute the
+numbers.
+\begin{itemize}
+\item \emph{Adversarial search.} About $1100$ polygons came from these families: rooms with wide
+doorways and with islands; variants of $P(m)$ with the slit ends moved apart or opened to a wedge;
+Archimedean spiral bands; bent bands of constant width; lenses; disks joined by corridors; edges
+of Koch type; variants of Pochuev's $10$-gon. Runs of simulated annealing changed the vertices to
+decrease $s/\nu$, some with a score for the squares near the narrowest neck only. No polygon with
+$s < \nu$ was found. The best polygon of each family and of each annealing run ($20$ polygons) is
+in \texttt{data/}. The search programs are not published.
+\item \emph{Near equality.} Besides the thin rectangle ($s = \nu$ exactly), the smallest ratios
+were $s/\nu - 1 \approx 5 \cdot 10^{-7}$, $7.5 \cdot 10^{-7}$ and $9.7 \cdot 10^{-7}$ (a thin
+census polygon, an annealed lens and an annealed fat polygon). At this level the margins of the
+floating-point computation of $\nu$ matter. So these polygons show that the ratio $1$ is
+approached, not that it is never crossed. We did not check whether in each of them a side of the
+largest square is a narrowest neck pair, as in the thin rectangle.
+\item \emph{Known small squares.} Pochuev's $10$-gon has $s/\nu \approx 1.206$, and $P(m)$ has
+$s/\nu$ between $15.7$ and $16.9$ for $m = 30, 100, 1000, 10\,000$.
+\item \emph{A heuristic classification.} A floating-point program, which starts at the narrowest
+neck and does not use the list of squares, assigned $531$ of $577$ census polygons to a
+structural case (the lemmas of Section~\ref{sec:local} and Claim~\ref{thm:chain}), $44$ to a
+finite check, and $2$ to no case. For these two polygons an exact certificate of a chain
+inequality shows $s \ge \nu$ (\texttt{data/scripts/chain\_certificate.py}). The classification
+program is not published, and its result is not a proof. A sample of $11$ census polygons is in
+\texttt{data/}.
+\end{itemize}
+
+\section{No local form at the narrowest neck}\label{sec:fails}
+
+A natural plan to prove the conjecture is to find a large square near a narrowest neck pair. The
+following example shows that no statement of this kind holds: the square that the conjecture asks
+for can be far from every narrowest neck pair, at a distance that no multiple of $\nu$ bounds.
+
+\begin{proposition}[(1)--(3) in Lean: \leanthm{thin\_triangle\_squares\_far\_from\_necks}]\label{prop:wedge}
+Let $0 < \theta \le 5^\circ$, and let $T_\theta$ be the boundary of the isosceles triangle with
+apex $0$ and the two other vertices $e^{\pm i\theta}$. Then:
+\begin{enumerate}
+\item $\tfrac12 \sin\theta\cos\theta \le \nu(T_\theta) \le \tfrac12 \sin\theta$;
+\item if $(x,y)$ is a neck pair with $|x - y| \le \tfrac12\sin\theta$, then $\operatorname{Re} x
+\le 1/4$;
+\item every inscribed square has a vertex on the base, at distance at least $\cos\theta - 1/4 \ge
+\frac{2\cos\theta - 1/2}{\sin\theta}\,\nu$ from each point $x$ as in (2);
+\item $T_\theta$ has an inscribed square of side at least $\frac{4\cos\theta}{2\sin\theta +
+\cos\theta}\,\nu > 3\nu$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The legs have length $1$ and the base has length $2\sin\theta < 1/4$, so $D = 1$. Along a
+segment, the distance to a fixed point is a convex function. So along an arc that consists of
+segments, the largest distance to $x$ is taken at an end of a segment.
+
+Let $(x,y)$ be a neck pair with $w = |x - y| \le \frac12\sin\theta$. If $x$ and $y$ lie on one
+edge, the segment between them stays within $w < 1/4$ of $x$, which is impossible. If one of them
+lies on the base and the other on a leg, let $c$ be the common vertex of these two edges. The arc
+from $x$ to $y$ through $c$ stays within $\max(|x - c|, w)$ of $x$, and $|x - c| \le w +
+2\sin\theta \le \frac52\sin\theta < 1/4$, which is impossible. So $x$ and $y$ lie on different
+legs, and neither is the apex. Let $p = |x|$. The arc through the apex stays within $\max(p, w)$
+of $x$, so $p \ge 1/4$. The point $y$ lies on the other leg, so $w$ is at least the distance from
+$x$ to the line of that leg: $w \ge p\sin 2\theta$. Hence $w \ge \frac14 \sin 2\theta = \frac12
+\sin\theta\cos\theta$, and $p \le w/\sin 2\theta \le 1/(4\cos\theta)$, so $\operatorname{Re} x =
+p\cos\theta \le 1/4$. This proves (2) and the lower bound of (1), because a neck pair with $w >
+\frac12 \sin\theta$ also satisfies the lower bound. For the upper bound of (1), the points $x =
+\frac14 e^{i\theta}$ and $y = \frac14 e^{-i\theta}$ form a neck pair: one arc contains the apex, at
+distance $1/4 = D/4$ from $x$, and the other contains $e^{-i\theta}$, at distance at least $3/4$.
+Their distance is $\frac12\sin\theta$.
+
+(3) This step is \leanthm{not\_square\_subset\_two\_lines} in Lean.
+No three vertices of a square lie on a line, so a line contains at most two of them. Suppose
+that the four vertices lie on the union of the lines $L_1, L_2$ of the legs. Then each line
+contains exactly two vertices. If the two vertices on $L_1$ are adjacent, the two on $L_2$ form the
+opposite side, so $L_1$ and $L_2$ are parallel. If they are opposite, $L_1$ and $L_2$ contain the
+two diagonals, so they are perpendicular. Neither holds, since the angle between them is
+$2\theta$. So some vertex lies on the base, where $\operatorname{Re} z = \cos\theta$. Its distance
+to $x$ is at least $\cos\theta - 1/4$, and $\nu \le \frac12\sin\theta$ by (1).
+
+(4) The square with two vertices on the base and one on each leg has side $bh/(b + h)$, with base
+$b = 2\sin\theta$ and height $h = \cos\theta$. Divide by $\nu \le \frac12\sin\theta$.
+\end{proof}
+
+As $\theta \to 0$, the distance in (3) is at least about $\frac{3}{2\theta}\,\nu$. So a statement
+of the form ``some square of side at least $c\nu$ has a vertex within $K\nu$ of a narrowest neck
+pair'' is false for every $K$ and $c$, while the conjecture holds for $T_\theta$ with $s/\nu >
+3$. A proof must use the curve far from the narrowest neck.
+
+Since Conjecture~\ref{conj:main} implies the square peg theorem, a proof for all polygons would
+solve the square peg problem. Open, in increasing order of difficulty: thin polygons that are bent, branched or not monotone in any direction; polygons in which
+no inscribed square has a side that is a neck pair.
+
+\section{Comparison with the trapped-ball conjecture}\label{sec:trapped}
+
+Paloviita~\cite{PaloviitaTrapped} proposes a different quantity. For a simple polygon $P$ with
+interior $\Omega$ and $d(x) = \operatorname{dist}(x, P)$, let $\Omega_s = \{x \in \Omega : d(x)
+\ge s\}$ and let $\rho = \max d$ be the inradius. Then $r^*(P)$ is the supremum of the $r \in
+(0,\rho]$ such that $\Omega_s$ is connected for every $s \le r$: the radius at which a disk is
+first trapped. He conjectures $S(P) \ge \sqrt2\,r^*(P)$ for the side $S(P)$ of the largest
+inscribed square, with numerical evidence. Both quantities see the doorways of $P(m)$. They are
+not comparable up to constants, and so neither conjecture implies the other through an inequality
+between $\nu$ and $r^*$.
+
+\begin{example}[$\nu \ll r^*$]
+Let $0 < \varepsilon < 1$, and let $U_\varepsilon$ be the boundary of the square $[-1,1]^2$ with
+the slit $[0,1] \times [-\varepsilon/2, \varepsilon/2]$ removed. The two vertices $x = 1 +
+i\varepsilon/2$ and $y = 1 - i\varepsilon/2$ at the mouth of the slit form a neck pair: $D =
+2\sqrt2$, so $D/4 < 1$, one arc contains the slit tip at distance $\ge 1$ from $x$, and the other
+contains the corner $-1-i$. So $\nu \le \varepsilon$. On the other hand, for $s \le 1/2 -
+\varepsilon/4$ the set $\Omega_s$ is the square $[-1+s,1-s]^2$ minus the open $s$-neighbourhood
+$N$ of the slit, which is convex and misses the top, bottom and left edges of that square. Since
+$N$ is convex, each vertical line meets $N$ in an interval, so moving a point of $\Omega_s$
+vertically away from $N$ stays in $\Omega_s$ and reaches the top or bottom edge, and these edges are
+joined by the left edge. So $\Omega_s$ is connected and nonempty, and $r^* \ge 1/2 -
+\varepsilon/4$.
+\end{example}
+
+\begin{example}[$r^* \ll \nu$]
+Let $0 < \delta \le 1/100$, and let $Q_\delta$ be the boundary of the unit square $[0,1]^2$ in
+which the segment $\sigma$ of the top side with $|x - 1/2| < \delta/2$ is replaced by a pocket: a
+corridor of width $\delta$ and length $\delta$ that leads up into a square room of side
+$3\delta$. The pocket arc $A$ has diameter $a \le 5\delta$. For $\delta/2 < s < 3\delta/2$, the
+centre of the small room and the centre of the large square lie in $\Omega_s$, but every path in
+$\Omega$ between them crosses $\sigma$, whose points are within $\delta/2$ of $P$. So $\Omega_s$
+is disconnected, and $r^* \le \delta/2$.
+
+We show $\nu \ge \sqrt2/8 - 5\delta$. Let $Q$ be the boundary of the unit square, and let $(x,y)$
+be a neck pair of $Q_\delta$. Not both points lie in $A$: one arc between them would lie in $A$,
+which has diameter $a < D/4$. If one of them lies in $A$, replace it by one of the two endpoints
+of $A$; call the new pair $(x',y')$, a pair of points of $Q$. Each
+far point of an arc of $Q_\delta$ either lies on the corresponding arc of $Q$ or lies in $A$ and is
+within $a$ of an endpoint of $A$ on that arc. Since $\diam Q_\delta \ge \diam Q$, the pair
+$(x',y')$ is a neck pair of $Q$ for $\alpha' = 1/4 - 2a/\sqrt2 \ge 1/8$, and $|x' - y'| \le |x-y|
++ a$. For the square $Q$, $\nu_{1/8}(Q) = \sqrt2/8$: points on one side or on two adjacent sides
+are joined by an arc that stays within $|x-y|$ of $x$, and points on opposite sides are at
+distance $1$. By Proposition~\ref{prop:basic}(5), $\nu(Q_\delta) \ge \nu_{1/8}(Q) - a \ge
+\sqrt2/8 - 5\delta$.
+\end{example}
+
+Two further differences. On thin rectangles, $r^* = \rho = w/2$ and $\nu = w$, so the
+trapped-ball conjecture gives $S \ge w/\sqrt2$ while Conjecture~\ref{conj:main} with $c=1$ gives
+the sharp value $S \ge w$. On circles the trapped-ball conjecture is sharp ($S = \sqrt2\,r^*$), and
+Conjecture~\ref{conj:main} is not ($s = 2\sqrt2\,\nu$). Second, $\nu$ is positive for every Jordan
+curve (Proposition~\ref{prop:basic}(1)) and locally bounded below under uniform
+approximation (Lemma~\ref{lem:stable}), which is what Theorem~\ref{thm:reduction} needs; Paloviita notes that a
+Jordan curve can have pinches at every scale, and then his quantity gives nothing for the
+square peg problem. For $P(m)$ he reports $r^* \approx 5.30$ for every $m$.
+
+A short literature search found no lower bound for inscribed squares in terms of a neck or
+bottleneck width; it read abstracts only, and we do not claim that the conjecture is new.
+
+\section*{Formalization and availability}
+
+The Lean~4 code~\cite{LeanCode} uses Lean \texttt{v4.34.1}~\cite{Lean4} and Mathlib revision
+\texttt{d13f23b7}~\cite{Mathlib}. All proved theorems use only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}; the conjecture is stated with \texttt{sorry}.
+The directory \texttt{data/} of the same repository contains the key polygons, exact tools for
+inscribed squares and for $\nu$, and scripts: \texttt{data/scripts/pm\_check.py} checks the
+criterion of Appendix~\ref{app:pm}, \texttt{data/scripts/chain\_certificate.py} the two exact
+chain certificates of Section~\ref{sec:evidence}, and \texttt{data/scripts/recompute\_all.py}
+recomputes $s$, $\nu$ and $s/\nu$ for the saved polygons. The file \texttt{Axioms.lean} prints
+the axioms of each Lean theorem named in this note. The proofs, the computations and the text
+were developed with the help of AI tools. Lean checked the formal proofs, and exact arithmetic
+checked the computations of Theorem~\ref{thm:pm}.
+
+\appendix
+
+\section{The polygons \texorpdfstring{$P(m)$}{P(m)}: proof of Theorem~\ref{thm:pm}}\label{app:pm}
+
+\subsection*{The polygon}
+$P(m)$ has the vertices
+\begin{gather*}
+v_0 = (-8m, 3),\ v_1 = (-3,-3),\ v_2 = (-6m+3, -1),\ v_3 = (-6m-2, -6m+1),\\
+v_4 = (4, -6m-2),\ v_5 = (3,-16),\ v_6 = (7, -7m-1),\ v_7 = (6m+8, -8m+2),\\
+v_8 = (6m+5, 1),\ v_9 = (9,0),\ v_{10} = (0,9),\ v_{11} = (4, 6m+1),\ v_{12} = (-7m-8, 6m+1),
+\end{gather*}
+and the edges $e_k = [v_k, v_{k+1}]$ (indices mod $13$). The hub vertices $v_1, v_5, v_9, v_{10}$ do
+not depend on $m$. The slit tips are $v_1$ (edges $e_0, e_1$) and $v_5$ (edges $e_4, e_5$).
+$P(m)$ is simple for $3 \le m \le 399$ by an exact test. For real $m \ge 400$, consider the
+orientation determinants of the triples of three distinct vertices among the endpoints of two
+edges. For two adjacent edges $[v_{k-1}, v_k]$ and $[v_k, v_{k+1}]$ this is the determinant of
+$v_{k-1}, v_k, v_{k+1}$, and a nonzero value excludes that the edges fold back. For two edges
+that are not adjacent, four nonzero determinants decide whether the edges meet. Each of these
+determinants is a polynomial of degree at most $2$ in $m$, and each has a constant nonzero sign on $[400,\infty)$ (all
+coefficients of $p(400 + y)$ have one sign); since $P(400)$ is simple, $P(m)$ is simple for all
+$m \ge 400$.
+
+\subsection*{Pinwheel data}
+Let $R$ be the rotation by $90^\circ$ and $\cross(a,b) = a_1b_2 - a_2b_1$. Four walls $W_k =
+[p_k, f_k]$ ($p_k$ the hub end), $k = 0,1,2,3$, counterclockwise, a unit vector $u$ and $u_k =
+R^k u$. Put
+\[
+t_k = \frac{\cross(u_k, f_k - p_k)}{u_k\cdot(f_k - p_k)},\quad \beta_k = \cross(u_k, p_k),\quad
+M = \sum_k (-1)^k \beta_k,\quad T = \sum_k (-1)^k t_k,
+\]
+$c^0 = a^0 u + b^0 Ru$ with $a^0 = (\beta_3 - \beta_1)/2$, $b^0 = (\beta_0 - \beta_2)/2$,
+$\ell_k = u_k\cdot(p_k - c^0)$ and $L'_k = u_k \cdot (f_k - p_k)$. Let
+\[
+\rho^* = \frac{\sum_k (-1)^k t_k\ell_k - M}{T},\quad d^*_k = \rho^* - \ell_k,\quad
+\kappa = \frac{|t_0 - t_2|(|t_1| + |t_3|) + |t_1 - t_3|(|t_0| + |t_2|)}{2|T|},
+\]
+$\theta = \kappa + \max\bigl((|t_1| + |t_3|)/2,\ (|t_0| + |t_2|)/2\bigr)$ and $\delta = \theta
+\max_j |d^*_j| / (1 - \theta)$.
+
+\begin{proposition}\label{prop:j2q}
+If $\theta < 1$, there is exactly one square $V_k = c + R^k h$ with $V_k$ on the line of $W_k$ for
+$k = 0,\dots,3$, and its vertex $V_k$ has the position $d_k = u_k\cdot(V_k - p_k)$ with $|d_k -
+d^*_k| \le \delta$. In particular, if $\delta < d^*_k < L'_k - \delta$ for all $k$, then $V_k \in
+W_k$ for all $k$.
+\end{proposition}
+
+\begin{proof}
+Write $c = au + bRu$ and $h = \rho u + qRu$. Since $\cross(R^k a, R^k b) = \cross(a,b)$, the
+condition ``$V_k$ on the line of $W_k$'' reads $g_k(c) - \beta_k + q = t_k d_k$ with
+$g(c) = (b,-a,-b,a)$ and $d_k = \rho - u_k\cdot(p_k - c)$. The differences of the equations
+$0,2$ and $1,3$ give $b = b^0 + (t_0d_0 - t_2d_2)/2$ and $a = a^0 - (t_1d_1 - t_3d_3)/2$; the
+alternating sum gives $\sum(-1)^k t_k d_k = -M$; the sum of the equations $0,2$ gives $q$. These
+four combinations are equivalent to the four equations. Inserting $d_k = \rho - \ell_k +
+(\pi_k(c) - \pi_k(c^0))$ with $\pi(c) = (a,b,-a,-b)$ gives
+\[
+\rho = \rho^* + \frac{(t_0 - t_2)(t_1d_1 - t_3d_3) + (t_1 - t_3)(t_0d_0 - t_2d_2)}{2T}.
+\]
+So the squares are the fixed points of an affine map $G$ of $d = (d_0,\dots,d_3)$ with $G(0) = d^*$.
+In the sup norm $G$ has Lipschitz constant at most $\theta$: $\kappa$ for $\rho(d)$ and the maximum
+term for $\pi_k(c(d))$. For $\theta < 1$ it is a contraction with one fixed point $d$, and
+$|d - d^*| = |G(d) - G(0)| \le \theta|d| \le \theta(|d^*| + |d - d^*|)$.
+\end{proof}
+
+\subsection*{The data of \texorpdfstring{$P(m)$}{P(m)}}
+Take $u = (-1,0)$ and the walls $W_0 = e_1$ ($p_0 = v_1$), $W_1 = e_5$ ($p_1 = v_5$), $W_2 = e_8$
+($p_2 = v_9$) and $W_3 = e_{10}$ ($p_3 = v_{10}$). Then
+\[
+t = \Bigl(-\frac{1}{3(m-1)},\ \frac{4}{7m-15},\ \frac{1}{6m-4},\ -\frac{2}{3m-4}\Bigr),\quad
+\beta = (3,3,0,0),\quad M = 0,
+\]
+$c^0 = (3/2, -3/2)$, $\ell = (9/2, 29/2, 15/2, 21/2)$ and $L' = (6m-6,\ 7m-15,\ 6m-4,\ 6m-8)$. As
+$m \to \infty$, $\rho^* \to 21.5$ and $d^* \to (17, 7, 14, 11)$; the limit square has center
+$(3/2,-3/2)$, vertices $(-20,-3), (3,-23), (23,0), (0,20)$ and side $\sqrt{929}$
+(Figure~\ref{fig:pm}).
+
+\subsection*{The criterion for \texorpdfstring{$30 \le m \le 399$}{30 <= m <= 399}}
+For each integer $m$ in this range, $\theta < 1$ and $\delta < d^*_k < L'_k - \delta$ hold in exact
+rational arithmetic. The smallest margin $\min_k d^*_k - \delta$ is about $0.061$, at $m = 30$. The
+criterion fails for $8 \le m \le 29$, so the method says nothing there.
+
+\subsection*{The criterion for \texorpdfstring{$m \ge 400$}{m >= 400}}
+Put $x = 1/m \in (0, 1/400]$ and $t_k = x\,s_k(x)$ with
+\[
+s_0 = -\frac{1}{3(1-x)},\quad s_1 = \frac{4}{7 - 15x},\quad s_2 = \frac{1}{6 - 4x},\quad s_3 =
+-\frac{2}{3-4x}.
+\]
+Each $s_k$ is monotone on $[0,1/400]$, $\rho^*$ and $d^*_k$ depend only on $s = (s_0,\dots,s_3)$
+(the factor $x$ cancels), and $\theta = x\,\hat\theta(s)$, where $\hat\theta$ is the same
+expression in $s$. Enclose each $s_k$ on $[0, 1/400]$ by its values at the two ends, evaluate
+$\rho^*$, $d^*_k$ and $\hat\theta$ in rational interval arithmetic, and bound $\theta \le
+\hat\theta/400$ and $\delta$ from above. This gives $\rho^* \in [20.04, 22.98]$, $\theta \le
+0.0242$, $\delta < \min_k d^*_k$ and $\max_k d^*_k + \delta < 6\cdot 400 - 8 \le \min_k L'_k$. So
+the criterion holds for every real $m \ge 400$. The script \texttt{data/scripts/pm\_check.py} does
+this computation.
+
+\subsection*{The side is at least \texorpdfstring{$\nu$}{nu}}
+By Proposition~\ref{prop:j2q}, $P(m)$ has for each $m \ge 30$ an inscribed square with one vertex
+on each of $e_1, e_5, e_8, e_{10}$; the vertices on $e_1$ and $e_5$ are adjacent. Every pair of
+points $x \in e_1$, $y \in e_5$ is a neck pair: the two arcs of $P(m)$ between $e_1$ and $e_5$
+contain the vertices $v_3 = (-6m-2, -6m+1)$ and $v_{12} = (-7m-8, 6m+1)$, which are at distance at
+least $6m - 4$ from both walls; $P(m)$ lies in a box of width $14m + 8$ and height $14m - 1$, so
+$D/4 \le \sqrt2(14m+8)/4 < 6m - 4$ for $m \ge 8$. So the side of the square is at least $\nu$.
+\qed
+
+\section{Thin polygons: Claim~\ref{thm:chain}}\label{app:chain}
+
+\subsection*{Setting}
+A \emph{pointed two-graph polygon} is a simple polygon $P$ that, in some frame, is the union of the
+graphs of two continuous piecewise linear functions $f_A \le f_B$ on $[a,b]$ with $f_A < f_B$ on
+$(a,b)$ and $f_A = f_B$ at $a$ and $b$. Let $g = f_B - f_A$, $\sigma_A = \max|f_A'|$, $\sigma_B =
+\max|f_B'|$, let $\tau_A$ be the total variation of $f_A'$ (the sum of the slope jumps at the
+kinks), $r = \diam(P)/4$, $M = \max g$ and $u_{\max} = M/(1 - \sigma_A\sigma_B)$. The hypotheses:
+\begin{itemize}
+\item[(H1)] $\sigma_A\sigma_B + \sigma_B\tau_A < 1$ and $\sigma_A(\sigma_A + 2\sigma_B) < 1$;
+\item[(H2)] $b - a - 2r \ge u_{\max}$;
+\item[(H3)] $u_{\max} \le r$.
+\end{itemize}
+Step 1 of the sketch below uses (H3) to keep all windows over $[a,b]$. In about $4\,000$ random
+polygons that satisfy (H1), (H2) and $u_{\max} > r$ the conclusion still held, so (H3) may not be
+needed.
+
+\subsection*{The family of standing squares}
+Extend $f_A, f_B$ by constants. For $x \in (a,b)$ let $u = u(x) > 0$ be the root of $F_x(u) =
+f_A(x) + u - f_B(x - s(u))$, $s(u) = f_A(x+u) - f_A(x)$. As in Lemma~\ref{lem:slab}, $F_x(0) =
+-g(x) < 0$ and $F_x$ increases with slope at least $1 - \sigma_A\sigma_B$, so $u(x)$ is unique,
+continuous, and $u \le u_{\max}$. The square has vertices $P_1 = (x, f_A(x))$, $P_2 = (y,
+f_A(y))$ with $y = x + u$, $P_4 = (x - s, f_A(x) + u)$ on the graph of $f_B$, and $P_3 = (y - s,
+f_A(y) + u)$. Let $H(x)$ be the height of $P_3$ minus $f_B$ at its abscissa; $H(x) = 0$ means that
+the square is inscribed. Its side is $v(x) = \sqrt{u^2 + s^2} \in [u, u\sqrt{1+\sigma_A^2}]$.
+
+\emph{Chain identity.} Write $s(x) = f_A(x + u(x)) - f_A(x)$. For $y = x + u(x)$:
+$u(y) - u(x) = -H(x) + f_B(y - s(y)) - f_B(y - s(x))$. Proof: by definition $f_A(y) + u(y) =
+f_B(y - s(y))$ and $H(x) = f_A(y) + u(x) - f_B(y - s(x))$; subtract.
+
+\emph{Step bound (not proved here).} Let $\omega$ be the variation of $f_A'$ on the open window $(x, y + u(y))$ and
+$c = 2\sigma_B/(1 - \sigma_A\sigma_B)$, $c' = 2\sigma_B/(1 - \sigma_A\sigma_B - \sigma_B\omega)$. If
+$H(x) < 0$ then $u(y) \ge u(x)(1 - c\omega)$; if $H(x) \ge 0$ then $u(y) \le u(x)(1 + c'\omega)$.
+If $f_A$ is linear on the window, $u$ does not decrease along a step with $P_3$ inside and does not
+increase along a step with $P_3$ outside.
+
+\subsection*{Sketch of a proof of Claim~\ref{thm:chain}}
+\begin{enumerate}
+\item \emph{Ends.} Near $a$ both walls are linear with slopes $\lambda < \mu$, and $H = (\lambda -
+\mu)u < 0$. At the first $x$ where $P_2$ or $P_3$ reaches the abscissa $b$, $H > 0$. By (H3) all
+windows and squares used below lie over $[a,b]$.
+\item \emph{Guard.} For $x$ in the middle zone $Z_0 = [a+r, b-r]$, the pair $(P_1, P_4)$ is a
+neck pair: one arc contains the left tip, the other the right tip, both at distance $\ge r$. So
+$v(x) \ge \nu$ there.
+\item If $H$ has a zero in $Z_0$, the square there has side $\ge \nu$.
+\item If $H < 0$ on $Z_0$, let $x^*$ be the first zero of $H$ after $b - r$ and build the chain
+backward, $y_0 = x^*$, $y_{j+1} + u(y_{j+1}) = y_j$, until it lands in $Z_0$ (possible by (H2)).
+If $H > 0$ on $Z_0$, let $x^*$ be the last zero before $a + r$ and build the chain forward until it
+lands in $Z_0$.
+\item \emph{Losses.} The windows of consecutive steps overlap only in pairs, so $\sum\omega \le
+2\tau_A$, and the step bounds give $u(x^*) \ge (1 - 4\sigma_B\tau_A/(1 - \sigma_A\sigma_B -
+\sigma_B\tau_A))\,u(x_{\mathrm{land}})$, with $u(x_{\mathrm{land}}) \ge \nu/\sqrt{1+\sigma_A^2}$ by
+step 2. The side at $x^*$ is at least $u(x^*)$.
+\item If $f_A$ is one segment, $\omega = 0$ in every step and $v = u\sqrt{1+\lambda^2}$ with the
+constant slope $\lambda$, so $v(x^*) \ge v(x_{\mathrm{land}}) \ge \nu$.
+\end{enumerate}
+For the polygons $P_\varepsilon$ of the claim, $\sigma_A$, $\sigma_B$ and $\tau_A$ are
+$O(\varepsilon)$. So (H1) holds for small $\varepsilon$; (H2) and (H3) hold because $b - a - 2r
+\to (b-a)/2$ and $u_{\max} = O(\varepsilon)$; and $\Lambda = 1 - O(\varepsilon^2)$.
+Random tests on more than $30\,000$ polygons found no violation of the theorem or of the step
+bound.
+
+\begin{thebibliography}{99}
+\bibitem{AkopyanAvvakumov} A.~Akopyan and S.~Avvakumov, Any cyclic quadrilateral can be
+inscribed in any closed convex smooth curve, \emph{Forum Math. Sigma} 6 (2018), e7.
+\bibitem{AsanoIkeRect} T.~Asano and Y.~Ike, The rectifiable rectangular peg problem, preprint,
+2024, arXiv:2412.21057.
+\bibitem{AsanoIkeLiouville} T.~Asano and Y.~Ike, Liouville regular Jordan curves, preprint, 2026,
+arXiv:2609.11598.
+\bibitem{Chambers} G.~R.~Chambers, On the square peg problem, \emph{Discrete Comput. Geom.} 73
+(2025), no.~4, 1144--1153, doi:10.1007/s00454-025-00720-x, arXiv:2203.02613.
+\bibitem{LeanCode} F.~Devigili, Lean~4 formalization of the bottleneck conjecture and its
+reduction, 2026, \url{https://github.com/fededevi/bottleneck-square-peg} (Lean v4.34.1, Mathlib
+revision d13f23b7).
+\bibitem{ConvexRepo} F.~Devigili, The square peg theorem for convex curves, in Lean~4, 2026,
+\url{https://github.com/fededevi/lean-convex-square-peg}, commit \texttt{6af4578}.
+\bibitem{GridCE} F.~Devigili, A counterexample to Conjecture~C of Pettersson, Tverberg and
+\"Osterg\aa rd, 2026, \url{https://github.com/fededevi/grid-square-peg-counterexample}, commit
+\texttt{9714c36}.
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language,
+in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci. 12699, Springer, 2021,
+625--635, doi:10.1007/978-3-030-79876-5\_37.
+\bibitem{Emch} A.~Emch, Some properties of closed convex curves in a plane, \emph{Amer. J. Math.}
+35 (1913), no.~4, 407--412, doi:10.2307/2370404.
+\bibitem{GreeneLobbFloer} J.~E.~Greene and A.~Lobb, Floer homology and square pegs, preprint,
+2024, arXiv:2404.05179.
+\bibitem{GreeneLobbGraphs} J.~E.~Greene and A.~Lobb, Square pegs between two graphs, preprint,
+2024, arXiv:2407.07798.
+\bibitem{GreeneLobbRect} J.~E.~Greene and A.~Lobb, The rectangular peg problem, \emph{Ann. of
+Math. (2)} 194 (2021), no.~2, 509--517, doi:10.4007/annals.2021.194.2.4.
+\bibitem{GreeneLobbCyclic} J.~E.~Greene and A.~Lobb, Cyclic quadrilaterals and smooth Jordan
+curves, \emph{Invent. Math.} 234 (2023), no.~3, 931--935, doi:10.1007/s00222-023-01212-6,
+arXiv:2011.05216.
+\bibitem{Hugelmeyer} C.~Hugelmeyer, Inscribed rectangles in a smooth Jordan curve attain at
+least one third of all aspect ratios, \emph{Ann. of Math. (2)} 194 (2021), no.~2, 497--508.
+\bibitem{LiPan} X.~Li and Y.~Pan, Rectangular pegs on Jordan curves of finite $p$-variation,
+preprint, 2026, arXiv:2609.04918.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,
+367--381, doi:10.1145/3372885.3373824.
+\bibitem{MatschkeSurvey} B.~Matschke, A survey on the square peg problem, \emph{Notices Amer.
+Math. Soc.} 61 (2014), no.~4, 346--352, doi:10.1090/noti1100.
+\bibitem{Matschke} B.~Matschke, On the square peg problem and its relatives, \emph{Trans. Amer.
+Math. Soc.} 375 (2022), no.~9, 6255--6280, doi:10.1090/tran/8649, arXiv:1001.0186.
+\bibitem{Meyerson} M.~D.~Meyerson, Balancing acts, \emph{Topology Proc.} 6 (1981), 59--75.
+\bibitem{Pak} I.~Pak, The discrete square peg problem, preprint, 2008, arXiv:0804.0657.
+\bibitem{Paloviita} O.~Paloviita, Inscribed squares can be small: a counterexample to the big peg
+conjecture, preprint, 2026, \url{https://github.com/ollipal/small-inscribed-squares}, commit
+\texttt{4e5dbca}.
+\bibitem{PaloviitaTrapped} O.~Paloviita, The trapped ball: a conjecture on the size of inscribed
+squares, note, November 2026, file \texttt{paper/conjecture.pdf} in
+\url{https://github.com/ollipal/small-inscribed-squares}, commit \texttt{4e5dbca}.
+\bibitem{PTO} V.~H.~Pettersson, H.~A.~Tverberg and P.~R.~J.~\"Osterg\aa rd, A note on Toeplitz'
+conjecture, \emph{Discrete Comput. Geom.} 51 (2014), no.~3, 722--728,
+doi:10.1007/s00454-014-9578-5.
+\bibitem{Pommerenke} Ch.~Pommerenke, \emph{Boundary Behaviour of Conformal Maps}, Grundlehren
+Math. Wiss. 299, Springer, Berlin, 1992, doi:10.1007/978-3-662-02770-7.
+\bibitem{Schulz} B.~J.~Schulz, Toeplitz square-peg research archive, 2026,
+\url{https://github.com/HiroSakuraba/Toeplitz.-Round-peg}, commit \texttt{da69475}.
+\bibitem{Schnirelmann} L.~G.~Schnirelmann, On certain geometrical properties of closed curves
+(in Russian), \emph{Uspekhi Mat. Nauk} 10 (1944), 34--44.
+\bibitem{Schwartz} R.~E.~Schwartz, A trichotomy for rectangles inscribed in Jordan loops,
+\emph{Geom. Dedicata} 208 (2020), no.~1, 177--196, doi:10.1007/s10711-020-00516-8, arXiv:1804.00740.
+\bibitem{SchwartzBull} R.~E.~Schwartz, Rectangles, curves, and Klein bottles, \emph{Bull. Amer.
+Math. Soc. (N.S.)} 59 (2022), no.~1, 1--17, doi:10.1090/bull/1755.
+\bibitem{Stromquist} W.~Stromquist, Inscribed squares and square-like quadrilaterals in closed
+curves, \emph{Mathematika} 36 (1989), no.~2, 187--197, doi:10.1112/S0025579300013061.
+\bibitem{Toeplitz} O.~Toeplitz, \"Uber einige Aufgaben der Analysis situs,
+\emph{Verhandlungen der Schweizerischen Naturforschenden Gesellschaft in Solothurn} 94 (1911),
+197.
+\bibitem{Tao} T.~Tao, An integration approach to the Toeplitz square peg problem, \emph{Forum
+Math. Sigma} 5 (2017), e30, doi:10.1017/fms.2017.23, arXiv:1611.07441.
+\end{thebibliography}
+
+\end{document}

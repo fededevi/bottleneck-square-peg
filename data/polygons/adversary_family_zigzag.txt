@@ -1,0 +1,7 @@
+# best polygon of the family "zigzag": bands of constant width with mitered bends
+-0.486780 -0.068737
+0.000000 0.061695
+0.486780 -0.068737
+0.500000 -0.019398
+0.000000 0.114576
+-0.500000 -0.019398

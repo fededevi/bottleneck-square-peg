@@ -1,0 +1,32 @@
+Copyright (c) 2026 Federico Devigili
+
+This work (the code, the proofs, the data and the text) is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+You are free to share (copy and redistribute in any medium or format) and to
+adapt (remix, transform and build upon) this work for any purpose, also
+commercially, under this condition:
+
+  Attribution: you must give appropriate credit, provide a link to the license,
+  and indicate if changes were made.
+
+The full license text is at https://creativecommons.org/licenses/by/4.0/legalcode
+A summary is at https://creativecommons.org/licenses/by/4.0/
+
+---------------------------------------------------------------------------
+
+How to give credit
+
+If you use this work in a publication, a talk, software or other work, cite it:
+
+  Federico Devigili, "The bottleneck conjecture for inscribed squares", 2026.
+  https://github.com/fededevi/bottleneck-square-peg
+
+  @misc{devigili2026bottleneck,
+    author = {Federico Devigili},
+    title  = {The bottleneck conjecture for inscribed squares},
+    year   = {2026},
+    url    = {https://github.com/fededevi/bottleneck-square-peg}
+  }
+
+See also CITATION.cff.

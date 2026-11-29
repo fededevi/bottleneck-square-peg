@@ -1,0 +1,5 @@
+# the thin rectangle 10 x 1: s = nu = 1 (a sliding family of squares)
+0 0
+10 0
+10 1
+0 1
