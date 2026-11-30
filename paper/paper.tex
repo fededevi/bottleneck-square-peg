@@ -3,6 +3,8 @@
 \usepackage[margin=1.1in]{geometry}
 \usepackage{amssymb,amsmath,amsthm}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
@@ -12,7 +14,6 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{conjecture}[theorem]{Conjecture}
-\newtheorem{claim}[theorem]{Claim}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
@@ -29,29 +30,31 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\R}{\mathbb{R}}
 
-\title{The bottleneck conjecture for inscribed squares}
+\title{The bottleneck conjecture for inscribed squares (retracted)}
 \author{Federico Devigili}
 \date{November 2026}
 
 \begin{document}
 \begin{abstract}
+\textbf{Retraction.} The bottleneck conjecture stated in this note is false. O.~Paloviita found
+polygons with $s/\nu < 0.0066$, where $s$ is the side of the largest inscribed square and $\nu$ is
+the bottleneck width. A family built on his polygons has $s/\nu \to 0$, so the conjecture fails for
+every constant $c > 0$ (Section~\ref{sec:false}). We withdraw the conjecture. The proved results of
+the note do not depend on it and remain valid; we keep the note as a record and mark the changes.
+
 The square peg problem of Toeplitz asks whether every Jordan curve in the plane contains the four
-vertices of a square. A lower bound on the size of an inscribed square that survives
-approximation would solve it. The bound in terms of the largest inscribed disk (the big peg
-conjecture) is false, by recent examples of Paloviita. We introduce the \emph{bottleneck width}
-$\nu(\gamma)$ of a Jordan curve, the smallest distance between two points of the curve that
-separate two large parts of it, and we conjecture that every Jordan curve has an inscribed square
-of side at least $c\,\nu(\gamma)$. A thin rectangle shows that $c \le 1$, and our computations
-found no polygon with a ratio below $1$. We prove in Lean~4 that this conjecture for smooth curves
-already implies the square peg theorem for all Jordan curves, including non-smooth ones; the Lean
-proof takes the classical approximation of a Jordan curve by smooth Jordan curves as a hypothesis.
-We prove in Lean the sharp form ($c = 1$) for convex curves: every inscribed square of a convex
-curve has side at least $\nu$. We prove in Lean several lemmas
-that give squares across a neck, and prove by hand, with exact and interval arithmetic, that the
-three-room polygons $P(m)$ of Paloviita satisfy the form $c = 1$ for every integer $m \ge 30$. We
-show that no local form of the conjecture holds at the narrowest neck, and we compare the
-conjecture with the trapped-ball conjecture of Paloviita. This note does not prove the square peg
-conjecture.
+vertices of a square. A lower bound on the size of an inscribed square that survives approximation
+would solve it. We introduce the \emph{bottleneck width} $\nu(\gamma)$ of a Jordan curve, the
+smallest distance between two points of the curve that separate two large parts of it. We had
+conjectured that every Jordan curve has an inscribed square of side at least $c\,\nu(\gamma)$; this
+is false. We prove in Lean~4 that such a bound for smooth curves would imply the square peg theorem
+for all Jordan curves; the same argument applies to any size bound that survives uniform
+approximation. We prove in Lean that every inscribed square of a convex curve has side at least
+$\nu$, which is sharp. We prove in Lean several lemmas that give squares across a neck, prove by
+hand that the three-room polygons $P(m)$ of Paloviita satisfy $s \ge \nu$ for every integer
+$m \ge 30$, and prove a bound $s \ge \Lambda\nu$ for thin polygons. We show that no local form holds
+at the narrowest neck; the mechanism behind this example is the one behind the counterexamples.
+This note does not prove the square peg conjecture.
 \end{abstract}
 \maketitle
 
@@ -94,8 +97,10 @@ The \emph{big peg conjecture}, which Paloviita~\cite{Paloviita} attributes to
 Schwartz~\cite{SchwartzBull}, bounds the size of an inscribed square from below by the radius of
 the largest disk inside the curve. For convex curves such a bound holds with a sharp constant: each inscribed square has half-diagonal at least the radius of each disk inside the
 convex set. For general curves it is false. Paloviita~\cite{Paloviita} gives polygons $P(m)$
-made of three large rooms around a small hub. The disk inside $P(m)$ grows without limit, but the
-only inscribed square has side below $37$ for every large $m$.
+made of three large rooms around a small hub (his Theorem~2). The disk inside $P(m)$ grows without
+limit, but the only inscribed square has side below $37$ for every large $m$. His main family is a
+family of $16$-gons $H(m)$ whose largest inscribed square is the same for every $m$ (his
+Theorem~1).
 
 Pettersson, Tverberg and \"Osterg\aa rd~\cite{PTO} state a lattice analogue, their Conjecture~C:
 a Jordan curve $J$ made of unit edges of the integer grid contains four lattice points that are
@@ -119,9 +124,10 @@ example that rules out local forms of the conjecture, and a comparison with the 
 conjecture of Paloviita~\cite{PaloviitaTrapped}.
 
 Each result marked ``Lean'' is formalized in Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}; the
-code is~\cite{LeanCode}, and we name the Lean theorem each time. Theorem~\ref{thm:pm} is
-proved by hand, with computer-assisted exact and interval arithmetic. Claim~\ref{thm:chain} has
-only a proof sketch. Neither is formalized.
+code is~\cite{LeanCode}, and we name the Lean theorem each time. Theorem~\ref{thm:pm} on the
+polygons $P(m)$ and Theorem~\ref{thm:chain} on thin polygons are proved by hand; they are not
+formalized. The proof of Theorem~\ref{thm:pm} uses computer-assisted exact and interval
+arithmetic, and the proof of Theorem~\ref{thm:chain} is in Appendix~\ref{app:chain}.
 
 \section{The bottleneck width}\label{sec:width}
 
@@ -210,16 +216,15 @@ pair for $\alpha$. The infimum for $\alpha$ is over a larger set, so $\nu_\alpha
 
 \section{The conjecture and the reduction}\label{sec:reduction}
 
-\begin{conjecture}[The bottleneck conjecture]\label{conj:main}
+\begin{conjecture}[The bottleneck conjecture; false, see Section~\ref{sec:false}]\label{conj:main}
 There is $c > 0$ such that every Jordan curve $\gamma$ has an inscribed square of side at least
 $c\,\nu(\gamma)$.
 \end{conjecture}
 
-The constant $c$ cannot exceed $1$: a thin rectangle has $\nu = w$, and its largest inscribed
-square has side $w$ (Section~\ref{sec:sanity}). Our computations (Section~\ref{sec:evidence})
-found no polygon with $s < \nu$. The closest polygons have $s/\nu - 1$ of order $10^{-6}$, and
-$\nu$ was computed in floating point, so the data do not exclude a sharp constant slightly below
-$1$. In Lean
+\emph{This conjecture is false} (Section~\ref{sec:false}): polygons of Paloviita have
+$s/\nu < 0.0066$, and a family built on them has $s/\nu \to 0$. Our own search
+(Section~\ref{sec:evidence}) found no polygon with $s < \nu$, because it never tried a long arm
+with nearly parallel walls. The rest of this section is kept unchanged as a record. In Lean
 (\leanthm{neck\_bound}, stated with \lean{sorry}) the conjecture is stated for smooth Jordan
 parametrizations $\gamma$ (infinitely differentiable, of period $1$, injective on $[0,1)$, with
 $\gamma' \ne 0$): there is $c > 0$ such that for each such $\gamma$ there are $z, w \in \C$ with
@@ -539,11 +544,11 @@ So if the full-width chord at height $h$ is a neck pair of a curve that contains
 walls, then $S \ge \min(h, \nu)$, and $S \ge \nu$ when $h \ge \nu$.
 
 \begin{lemma}[Band end; Lean: \leanthm{exists\_square\_band\_end}]\label{lem:bandend}
-Let $u_0 \le u_1$ and $\beta$ be real, let $w$ be continuous on $[u_0,\beta]$ and $h$ continuous on
+Let $u_0 \le u_1$ and $\beta$ be real, let $w$ be continuous on $[u_0,\beta]$ and $\chi$ continuous on
 $w([u_0,u_1])$. Assume $w > 0$ and $u + w(u) \le \beta$ for $u \in [u_0,u_1]$, and let $S \subset
 \C$ contain the bottom wall $[u_0,\beta] \subset \R$, the top wall $\{x + iw(x) : x \in
-[u_0,\beta]\}$ and the end wall $\{h(y) + iy : y \in w([u_0,u_1])\}$. Call the free vertex $V(u) =
-u + w(u) + iw(u)$ \emph{inside} if $w(u) < w(u + w(u))$ and $u + w(u) < h(w(u))$. Let $V(u_0)$ be
+[u_0,\beta]\}$ and the end wall $\{\chi(y) + iy : y \in w([u_0,u_1])\}$. Call the free vertex $V(u) =
+u + w(u) + iw(u)$ \emph{inside} if $w(u) < w(u + w(u))$ and $u + w(u) < \chi(w(u))$. Let $V(u_0)$ be
 inside and $V(u_1)$ not inside. Then there is $u \in (u_0,u_1]$ such that $V(v)$ is inside for all
 $v \in [u_0,u)$ and the axis-parallel square with vertices $u$, $u + w(u)$, $V(u)$, $u + iw(u)$ has
 its four vertices in $S$. Moreover, if $h_0 \le w(x)$ for every $x \in (u_0,u_1]$ with $x \le u_0 +
@@ -551,9 +556,9 @@ w(u_0)$, then $h_0 \le w(u)$.
 \end{lemma}
 
 \begin{proof}
-Apply the first-exit lemma below to $\phi(u) = w(u + w(u)) - w(u)$ and $\psi(u) = h(w(u)) - u -
+Apply the first-exit lemma below to $\phi(u) = w(u + w(u)) - w(u)$ and $\psi(u) = \chi(w(u)) - u -
 w(u)$. At the first zero $u$, either $\phi(u) = 0$ and $V(u) = u + w(u) + iw(u + w(u))$ is on the
-top wall, or $\psi(u) = 0$ and $V(u) = h(w(u)) + iw(u)$ is on the end wall. For the size bound,
+top wall, or $\psi(u) = 0$ and $V(u) = \chi(w(u)) + iw(u)$ is on the end wall. For the size bound,
 let $x \in (u_0, u]$ with $x > u_0 + w(u_0)$. The intermediate value theorem gives $y \in (u_0, x)$
 with $y + w(y) = x$; since $V(y)$ is inside, $w(y) < w(x)$. Each such backward step decreases the
 parameter by at least $\min_{[u_0,u_1]} w > 0$, so after finitely many steps the chain lands in
@@ -593,10 +598,10 @@ Schulz~\cite{Schulz} (note v378).
 
 \section{Results proved by hand}\label{sec:byhand}
 
-The following two results are not formalized. Theorem~\ref{thm:pm} is proved by hand, with
-exact rational arithmetic and rational interval arithmetic for the finite parts
-(Appendix~\ref{app:pm}). Claim~\ref{thm:chain} has a proof sketch (Appendix~\ref{app:chain}).
-Some of its steps are not proved in full, so we state it as a claim.
+This section states two results that are proved by hand and are not formalized.
+Theorem~\ref{thm:pm} is proved with exact rational arithmetic and rational interval arithmetic for
+the finite parts (Appendix~\ref{app:pm}). Theorem~\ref{thm:chain} on thin polygons is proved in
+Appendix~\ref{app:chain}.
 
 \begin{theorem}\label{thm:pm}
 For every integer $m \ge 30$, the polygon $P(m)$ of Paloviita has an inscribed square of side at
@@ -641,52 +646,95 @@ The right panel is not to scale.}
 \label{fig:pm}
 \end{figure}
 
-\begin{claim}\label{thm:chain}
-Let $P$ be a pointed two-graph polygon (Appendix~\ref{app:chain}) that satisfies (H1), (H2) and
-(H3). Then $P$ has an inscribed square of side at least $\Lambda\,\nu(P)$ with
+\subsection*{Thin polygons}
+A pointed two-graph polygon is bounded by a lower graph $f_A$ and an upper graph $f_B$ over an
+interval $[a,b]$, and the two graphs meet only at the ends (Appendix~\ref{app:chain}). The
+following theorem gives an inscribed square of side close to $\nu$ when the polygon is long and
+its walls are nearly flat. Its constant depends on the largest slopes $\sigma_A, \sigma_B$ of the
+two walls and on the total turn $\tau_A$ of the lower wall; the hypotheses (H2) and (H3) say that
+the polygon is long compared with its largest width.
+
+\begin{theorem}[Thin polygons]\label{thm:chain}
+Let $P$ be a pointed two-graph polygon (Appendix~\ref{app:chain}) that satisfies (H1), that is
+$\sigma_A < 1$ and $\sigma_A\sigma_B < 1$, and (H2) and (H3). Then $P$ has an inscribed square of
+side at least $\Lambda^*\nu(P)$ with
 \[
-\Lambda = \frac{1}{\sqrt{1+\sigma_A^2}}\left(1 - \frac{4\sigma_B\tau_A}{1 - \sigma_A\sigma_B -
-\sigma_B\tau_A}\right)_{+} ,
+\Lambda^* = \frac{1}{\sqrt{1+\sigma_A^2}}\exp\left(-\frac{2\sigma_B\tau_A}{1 -
+\sigma_A\sigma_B}\right),
 \]
 and of side at least $\nu(P)$ if the lower wall is one segment. Let $\phi_A, \phi_B \ge 0$ be
 fixed piecewise linear functions on $[a,b]$ with $\phi_A + \phi_B > 0$ on $(a,b)$ and $\phi_A =
 \phi_B = 0$ at $a$ and $b$. Then the polygons $P_\varepsilon = \{(x,y) : a \le x \le b,\
 -\varepsilon\phi_A(x) \le y \le \varepsilon\phi_B(x)\}$ satisfy the hypotheses for small
 $\varepsilon$, and $s \ge \nu(1 - O(\varepsilon^2))$.
-\end{claim}
+\end{theorem}
 
 \section{Evidence}\label{sec:evidence}
 
-We computed all inscribed squares of a polygon in exact rational arithmetic, including the
-sliding families of squares. We computed $\nu$ with a branch and bound in floating point, with a
-small safety margin. It gives an upper and a lower bound that agree to a relative tolerance of
-$10^{-9}$ near the ratio $1$, but it is not interval arithmetic. The directory \texttt{data/}
-of~\cite{LeanCode} contains the polygons named below, the tools and the scripts that recompute the
-numbers.
+This section reports the search that we ran before the counterexamples of Section~\ref{sec:false}
+were found. All inscribed squares are computed in exact rational arithmetic, including the sliding
+families of squares. The bottleneck width is certified: an explicit neck pair gives the upper bound,
+and a covering of the edges by short pieces, with exact rational bounds, gives the lower bound. An
+independent checker verifies each certificate. The directory \texttt{data/} of~\cite{LeanCode}
+contains the polygons, the certificates, the checker, and the search programs, which rebuild the
+census from fixed seeds.
 \begin{itemize}
-\item \emph{Adversarial search.} About $1100$ polygons came from these families: rooms with wide
-doorways and with islands; variants of $P(m)$ with the slit ends moved apart or opened to a wedge;
-Archimedean spiral bands; bent bands of constant width; lenses; disks joined by corridors; edges
-of Koch type; variants of Pochuev's $10$-gon. Runs of simulated annealing changed the vertices to
-decrease $s/\nu$, some with a score for the squares near the narrowest neck only. No polygon with
-$s < \nu$ was found. The best polygon of each family and of each annealing run ($20$ polygons) is
-in \texttt{data/}. The search programs are not published.
-\item \emph{Near equality.} Besides the thin rectangle ($s = \nu$ exactly), the smallest ratios
-were $s/\nu - 1 \approx 5 \cdot 10^{-7}$, $7.5 \cdot 10^{-7}$ and $9.7 \cdot 10^{-7}$ (a thin
-census polygon, an annealed lens and an annealed fat polygon). At this level the margins of the
-floating-point computation of $\nu$ matter. So these polygons show that the ratio $1$ is
-approached, not that it is never crossed. We did not check whether in each of them a side of the
-largest square is a narrowest neck pair, as in the thin rectangle.
+\item \emph{Our adversarial search.} About $1100$ polygons came from these families: rooms with
+wide doorways and with islands; variants of $P(m)$; spiral bands; bent bands of constant width;
+lenses; disks joined by corridors; edges of Koch type; variants of Pochuev's $10$-gon; and runs of
+simulated annealing. It found no polygon with $s < \nu$. All $577$ polygons of the census are
+certified with $s \ge \nu$; the smallest certified ratio is $1 + 5.0\cdot10^{-7}$. The search never
+tried a long arm with nearly parallel walls, which is the shape of the counterexamples.
+\item \emph{Near equality.} Besides the thin rectangle ($s = \nu$ exactly), the smallest certified
+ratios are $1 + 5.0\cdot10^{-7}$, $1 + 7.5\cdot10^{-7}$, $1 + 9.7\cdot10^{-7}$ and
+$1 + 1.7\cdot10^{-6}$.
 \item \emph{Known small squares.} Pochuev's $10$-gon has $s/\nu \approx 1.206$, and $P(m)$ has
-$s/\nu$ between $15.7$ and $16.9$ for $m = 30, 100, 1000, 10\,000$.
-\item \emph{A heuristic classification.} A floating-point program, which starts at the narrowest
-neck and does not use the list of squares, assigned $531$ of $577$ census polygons to a
-structural case (the lemmas of Section~\ref{sec:local} and Claim~\ref{thm:chain}), $44$ to a
-finite check, and $2$ to no case. For these two polygons an exact certificate of a chain
-inequality shows $s \ge \nu$ (\texttt{data/scripts/chain\_certificate.py}). The classification
-program is not published, and its result is not a proof. A sample of $11$ census polygons is in
-\texttt{data/}.
+$s/\nu$ between $15.7$ and $16.9$ for $m = 30, 100, 1000, 10\,000$. The $16$-gons $H(m)$ of
+Paloviita have $s/\nu \approx 18.45$, $41.81$, $2.913$ and $2.909$ for $m = 30, 100, 1000$ and
+$10\,000$ (certified).
+\item \emph{Counterexamples.} Paloviita's polygons and the family $G(m)$ have $s < \nu$
+(Section~\ref{sec:false}).
 \end{itemize}
+
+\section{The conjecture is false}\label{sec:false}
+
+This section was added after the note was published. It records the counterexamples. The data and
+the scripts are in the directory \texttt{data/} of~\cite{LeanCode}.
+
+\emph{The sharp form.} O.~Paloviita~\cite{PaloviitaTrapped} found a $16$-gon (his polygon
+\texttt{quasi\_prod\_K2best\_best}) and two $21$-gons with $s < \nu$, and reported them to us. The
+$16$-gon is a small hub with three rooms, one of which is drawn out into an arm of length about
+$182\,000$ and width about $220$ whose two long walls are nearly, but not exactly, parallel. Its
+largest inscribed square has side $s = 1.4567\ldots$, and a certified computation in exact rational
+arithmetic, with an exhaustive exact search for the squares, gives $223.6438 \le \nu \le 223.6439$.
+So $s/\nu < 0.006514$, and every admissible constant satisfies $c \le 0.0066$. The two $21$-gons
+have $s/\nu \approx 0.153$ and $0.166$.
+
+\emph{Every constant.} Let $G(m)$ be Paloviita's hub family $H(m)$ with one room drawn out into a
+long arm of width of order $m$, and with one vertex of the hub moved (the coordinates are in
+\texttt{data/}). A computer-assisted proof in exact arithmetic shows: for every real $m \ge
+346\,026$, the polygon $G(m)$ is simple, it has exactly five inscribed squares, each of side less
+than $69$, and $\nu(G(m)) \ge 2.7\,m$. Hence $s/\nu < 26/m \to 0$. For the squares, every
+comparison of the exact square-finding algorithm on all $16^4$ edge tuples is computed in the field
+$\mathbb{Q}(m)$ and checked by Sturm sequences above the threshold; for $\nu$, a covering
+certificate bounds the distance of every possible neck pair. Rounding the corners keeps both bounds
+in the limit, so the conjecture also fails for smooth curves, which is the form stated in Lean. The
+individual polygons $G(m)$ with $100 \le m \le 10^6$ are also checked directly. This proof is
+computer-assisted; an independent reimplementation of the square search and of the
+neck certificate confirms it. It is not formalized in Lean.
+
+\emph{Why it fails.} The two long walls of the arm carry no inscribed square, because two lines
+that are neither parallel nor perpendicular carry none (Proposition~\ref{prop:wedge}, step (3)).
+But they make $\nu$ as large as the width of the arm, because the cross sections of a long arm are
+neck pairs. The hub keeps all other squares small, as in Paloviita's construction. So the
+bottleneck width does not control the size of inscribed squares. The thin triangles of
+Section~\ref{sec:fails} show the same mechanism in a weaker form.
+
+\emph{What remains.} The reduction of Theorem~\ref{thm:reduction} is a statement about any size
+bound that survives uniform approximation, and it stays valid; it is no longer evidence for this
+particular conjecture. The results of Sections~\ref{sec:convex}--\ref{sec:localization}, the
+theorems of Section~\ref{sec:byhand} and the examples of Section~\ref{sec:fails} are proved and do
+not depend on the conjecture.
 
 \section{No local form at the narrowest neck}\label{sec:fails}
 
@@ -806,6 +854,11 @@ approximation (Lemma~\ref{lem:stable}), which is what Theorem~\ref{thm:reduction
 Jordan curve can have pinches at every scale, and then his quantity gives nothing for the
 square peg problem. For $P(m)$ he reports $r^* \approx 5.30$ for every $m$.
 
+The note~\cite{PaloviitaTrapped} also states a second conjecture, $S \ge \sqrt2\,\rho/T$, where
+$\rho$ is the inradius and $T$ is the three-point (bounded-turning) constant of Ahlfors. Like the
+conjecture with $r^*$, it gives no information for a general Jordan curve, because $T = \infty$ for
+every curve that is not a quasicircle.
+
 A short literature search found no lower bound for inscribed squares in terms of a neck or
 bottleneck width; it read abstracts only, and we do not claim that the conjecture is new.
 
@@ -819,7 +872,8 @@ inscribed squares and for $\nu$, and scripts: \texttt{data/scripts/pm\_check.py}
 criterion of Appendix~\ref{app:pm}, \texttt{data/scripts/chain\_certificate.py} the two exact
 chain certificates of Section~\ref{sec:evidence}, and \texttt{data/scripts/recompute\_all.py}
 recomputes $s$, $\nu$ and $s/\nu$ for the saved polygons. The file \texttt{Axioms.lean} prints
-the axioms of each Lean theorem named in this note. The proofs, the computations and the text
+the axioms of each Lean theorem named in this note, and Appendix~\ref{app:lean} maps each result
+to its Lean name and file. The proofs, the computations and the text
 were developed with the help of AI tools. Lean checked the formal proofs, and exact arithmetic
 checked the computations of Theorem~\ref{thm:pm}.
 
@@ -927,67 +981,296 @@ least $6m - 4$ from both walls; $P(m)$ lies in a box of width $14m + 8$ and heig
 $D/4 \le \sqrt2(14m+8)/4 < 6m - 4$ for $m \ge 8$. So the side of the square is at least $\nu$.
 \qed
 
-\section{Thin polygons: Claim~\ref{thm:chain}}\label{app:chain}
+\section{Thin polygons: proof of Theorem~\ref{thm:chain}}\label{app:chain}
 
 \subsection*{Setting}
 A \emph{pointed two-graph polygon} is a simple polygon $P$ that, in some frame, is the union of the
 graphs of two continuous piecewise linear functions $f_A \le f_B$ on $[a,b]$ with $f_A < f_B$ on
-$(a,b)$ and $f_A = f_B$ at $a$ and $b$. Let $g = f_B - f_A$, $\sigma_A = \max|f_A'|$, $\sigma_B =
-\max|f_B'|$, let $\tau_A$ be the total variation of $f_A'$ (the sum of the slope jumps at the
-kinks), $r = \diam(P)/4$, $M = \max g$ and $u_{\max} = M/(1 - \sigma_A\sigma_B)$. The hypotheses:
+$(a,b)$ and $f_A = f_B$ at $a$ and $b$. The points $(a, f_A(a))$ and $(b, f_A(b))$ are the
+\emph{tips} of $P$. Let $g = f_B - f_A$, $\sigma_A = \max|f_A'|$, $\sigma_B = \max|f_B'|$, let
+$\tau_A$ be the total variation of $f_A'$ on $(a,b)$ (the sum of the absolute slope jumps at the
+kinks of $f_A$ in $(a,b)$), $D = \diam P$, $r = D/4$, $M = \max g$, $u_{\max} = M/(1 -
+\sigma_A\sigma_B)$ and $\nu = \nu(P)$. The hypotheses:
 \begin{itemize}
-\item[(H1)] $\sigma_A\sigma_B + \sigma_B\tau_A < 1$ and $\sigma_A(\sigma_A + 2\sigma_B) < 1$;
+\item[(H1)] $\sigma_A < 1$ and $\sigma_A\sigma_B < 1$;
 \item[(H2)] $b - a - 2r \ge u_{\max}$;
 \item[(H3)] $u_{\max} \le r$.
 \end{itemize}
-Step 1 of the sketch below uses (H3) to keep all windows over $[a,b]$. In about $4\,000$ random
-polygons that satisfy (H1), (H2) and $u_{\max} > r$ the conclusion still held, so (H3) may not be
-needed.
+We assume (H1)--(H3) in this appendix. We extend $f_A$ and $f_B$ by constants outside $[a,b]$. The
+extensions are $\sigma_A$- and $\sigma_B$-Lipschitz, and $g = 0$ outside $(a,b)$. For an open
+interval $W$, let $\omega(W)$ be the sum of the absolute jumps of the derivative of the extended
+$f_A$ at its kinks in $W$. If $W \subset (a,b)$, these are kinks of $f_A$.
 
 \subsection*{The family of standing squares}
-Extend $f_A, f_B$ by constants. For $x \in (a,b)$ let $u = u(x) > 0$ be the root of $F_x(u) =
-f_A(x) + u - f_B(x - s(u))$, $s(u) = f_A(x+u) - f_A(x)$. As in Lemma~\ref{lem:slab}, $F_x(0) =
--g(x) < 0$ and $F_x$ increases with slope at least $1 - \sigma_A\sigma_B$, so $u(x)$ is unique,
-continuous, and $u \le u_{\max}$. The square has vertices $P_1 = (x, f_A(x))$, $P_2 = (y,
-f_A(y))$ with $y = x + u$, $P_4 = (x - s, f_A(x) + u)$ on the graph of $f_B$, and $P_3 = (y - s,
-f_A(y) + u)$. Let $H(x)$ be the height of $P_3$ minus $f_B$ at its abscissa; $H(x) = 0$ means that
-the square is inscribed. Its side is $v(x) = \sqrt{u^2 + s^2} \in [u, u\sqrt{1+\sigma_A^2}]$.
+For $x \in \R$ and $u \ge 0$ let $s_x(u) = f_A(x+u) - f_A(x)$ and $F_x(u) = f_A(x) + u - f_B(x -
+s_x(u))$.
 
-\emph{Chain identity.} Write $s(x) = f_A(x + u(x)) - f_A(x)$. For $y = x + u(x)$:
-$u(y) - u(x) = -H(x) + f_B(y - s(y)) - f_B(y - s(x))$. Proof: by definition $f_A(y) + u(y) =
-f_B(y - s(y))$ and $H(x) = f_A(y) + u(x) - f_B(y - s(x))$; subtract.
+\begin{lemma}\label{lem:chainroot}
+For each $x \in \R$ the function $F_x$ has exactly one root $u(x) \ge 0$. It satisfies $u(x) \le
+g(x)/(1 - \sigma_A\sigma_B) \le u_{\max}$, and $u(x) > 0$ if and only if $x \in (a,b)$. The
+function $u$ is continuous.
+\end{lemma}
 
-\emph{Step bound (not proved here).} Let $\omega$ be the variation of $f_A'$ on the open window $(x, y + u(y))$ and
-$c = 2\sigma_B/(1 - \sigma_A\sigma_B)$, $c' = 2\sigma_B/(1 - \sigma_A\sigma_B - \sigma_B\omega)$. If
-$H(x) < 0$ then $u(y) \ge u(x)(1 - c\omega)$; if $H(x) \ge 0$ then $u(y) \le u(x)(1 + c'\omega)$.
-If $f_A$ is linear on the window, $u$ does not decrease along a step with $P_3$ inside and does not
-increase along a step with $P_3$ outside.
+\begin{proof}
+For $u > v \ge 0$ we have $|s_x(u) - s_x(v)| \le \sigma_A(u - v)$, so $F_x(u) - F_x(v) \ge (1 -
+\sigma_A\sigma_B)(u - v)$. So $F_x$ is strictly increasing, $F_x(0) = -g(x)$ and $F_x(u) \ge -g(x)
++ (1 - \sigma_A\sigma_B)u$. The intermediate value theorem gives the root and the bound. Let $x'
+\in \R$, $\delta = |x - x'|$ and $u = u(x)$. Since $|s_{x'}(u) - s_x(u)| \le 2\sigma_A\delta$, we
+get $|F_{x'}(u)| = |F_{x'}(u) - F_x(u)| \le (\sigma_A + \sigma_B + 2\sigma_A\sigma_B)\delta$, and
+the slope bound of $F_{x'}$ gives $|u(x') - u(x)| \le (\sigma_A + \sigma_B +
+2\sigma_A\sigma_B)\delta/(1 - \sigma_A\sigma_B)$.
+\end{proof}
 
-\subsection*{Sketch of a proof of Claim~\ref{thm:chain}}
+For $x \in \R$ write $u = u(x)$, $y = x + u$ and $s(x) = s_x(u(x)) = f_A(y) - f_A(x)$. The square
+with the vertices
+\[
+P_1 = (x, f_A(x)),\quad P_2 = (y, f_A(y)),\quad P_3 = (y - s(x), f_A(y) + u),\quad P_4 = (x -
+s(x), f_A(x) + u)
+\]
+in counterclockwise order has $P_2 - P_1 = (u, s(x))$ and $P_4 = P_1 + i(P_2 - P_1)$. The equation
+$F_x(u) = 0$ says that $P_4$ lies on the graph of the extended $f_B$. Let
+\[
+H(x) = f_A(y) + u - f_B(y - s(x))
+\]
+be the height of $P_3$ above the graph of the extended $f_B$. The function $H$ is continuous. The
+side of the square is $v(x) = \sqrt{u^2 + s(x)^2} \in [u, u\sqrt{1+\sigma_A^2}]$, because $|s(x)|
+\le \sigma_A u$. Let $m(x) = \max(y, y - s(x))$. It is continuous, and $m(a) = a$. We call $x \in
+(a,b)$ \emph{admissible} if $m(x) \le b$.
+
+\begin{lemma}\label{lem:chainleft}
+Let $x \in (a,b)$. Then $x - s(x) > a$ and $y - s(x) > a$. If $x$ is admissible, then the four
+vertices have abscissas in $(a,b]$, $P_1$ and $P_2$ lie on the graph of $f_A$, and $P_4$ lies on
+the graph of $f_B$. If moreover $H(x) = 0$, then the square is inscribed in $P$, with side $v(x) >
+0$.
+\end{lemma}
+
+\begin{proof}
+Write $s = s(x)$, and suppose $x - s \le a$. Then $f_B(x - s) = f_A(a)$, so $u = f_A(a) - f_A(x)
+\le \sigma_A(x - a)$, and $x - a \le s \le \sigma_A u \le \sigma_A^2(x - a) < x - a$, a
+contradiction. Also $y - s = x - s + u > x - s$. If $x$ is admissible, then $x < y \le b$ and $x
+- s < y - s \le b$. The other claims follow, because the extensions agree with $f_A$ and $f_B$ on
+$[a,b]$.
+\end{proof}
+
+\begin{lemma}\label{lem:chainends}
 \begin{enumerate}
-\item \emph{Ends.} Near $a$ both walls are linear with slopes $\lambda < \mu$, and $H = (\lambda -
-\mu)u < 0$. At the first $x$ where $P_2$ or $P_3$ reaches the abscissa $b$, $H > 0$. By (H3) all
-windows and squares used below lie over $[a,b]$.
-\item \emph{Guard.} For $x$ in the middle zone $Z_0 = [a+r, b-r]$, the pair $(P_1, P_4)$ is a
-neck pair: one arc contains the left tip, the other the right tip, both at distance $\ge r$. So
-$v(x) \ge \nu$ there.
-\item If $H$ has a zero in $Z_0$, the square there has side $\ge \nu$.
-\item If $H < 0$ on $Z_0$, let $x^*$ be the first zero of $H$ after $b - r$ and build the chain
-backward, $y_0 = x^*$, $y_{j+1} + u(y_{j+1}) = y_j$, until it lands in $Z_0$ (possible by (H2)).
-If $H > 0$ on $Z_0$, let $x^*$ be the last zero before $a + r$ and build the chain forward until it
-lands in $Z_0$.
-\item \emph{Losses.} The windows of consecutive steps overlap only in pairs, so $\sum\omega \le
-2\tau_A$, and the step bounds give $u(x^*) \ge (1 - 4\sigma_B\tau_A/(1 - \sigma_A\sigma_B -
-\sigma_B\tau_A))\,u(x_{\mathrm{land}})$, with $u(x_{\mathrm{land}}) \ge \nu/\sqrt{1+\sigma_A^2}$ by
-step 2. The side at $x^*$ is at least $u(x^*)$.
-\item If $f_A$ is one segment, $\omega = 0$ in every step and $v = u\sqrt{1+\lambda^2}$ with the
-constant slope $\lambda$, so $v(x^*) \ge v(x_{\mathrm{land}}) \ge \nu$.
+\item There is $\delta > 0$ with $H < 0$ on $(a, a + \delta)$.
+\item There is $z_e \in (a + r, b)$ such that each $x \in (a, z_e]$ is admissible and $H(z_e) >
+0$.
 \end{enumerate}
-For the polygons $P_\varepsilon$ of the claim, $\sigma_A$, $\sigma_B$ and $\tau_A$ are
-$O(\varepsilon)$. So (H1) holds for small $\varepsilon$; (H2) and (H3) hold because $b - a - 2r
-\to (b-a)/2$ and $u_{\max} = O(\varepsilon)$; and $\Lambda = 1 - O(\varepsilon^2)$.
-Random tests on more than $30\,000$ polygons found no violation of the theorem or of the step
-bound.
+\end{lemma}
+
+\begin{proof}
+(1) On some interval $[a, a + \eta]$, $f_A(t) = f_A(a) + \lambda(t - a)$ and $f_B(t) = f_A(a) +
+\mu(t - a)$, with $\lambda < \mu$ because $g > 0$ on $(a,b)$. Also $1 + \lambda\mu > 0$ by (H1).
+Since $u(x) \to 0$ as $x \to a$, for $x$ close to $a$ the four abscissas $x$, $y$, $x - s$, $y -
+s$ lie in $(a, a + \eta)$ (Lemma~\ref{lem:chainleft}). Then $s = \lambda u$, the equation $F_x(u)
+= 0$ gives $(1 + \lambda\mu)u = (\mu - \lambda)(x - a)$, and $H(x) = (\lambda - \mu)(y - a) + (1 +
+\lambda\mu)u = (\lambda - \mu)u < 0$.
+
+(2) First, $m(x) < b$ for $x \in (a, a + r]$: $m(x) \le x + u + |s| < a + r + 2u_{\max} \le a + 2r
++ u_{\max} \le b$, by $\sigma_A < 1$, (H3) and (H2). Let $E = \{x \in (a,b) : m(x) \ge b\}$.
+
+If $E \ne \emptyset$, let $z_e = \inf E$. Then $z_e > a + r$, $E$ is closed in $(a,b)$, and by
+continuity $m(z_e) = b$. So each $x \in (a, z_e]$ is admissible. Write $s = s(z_e)$. If $y = b$,
+then $y - s \le b$ gives $s \ge 0$, and $H = u - (f_B(b - s) - f_B(b)) \ge u - \sigma_B s \ge (1 -
+\sigma_A\sigma_B)u > 0$. If $y - s = b$ and $y \le b$, then $s = y - b \le 0$, and $H = u - (f_A(b)
+- f_A(y)) \ge u - \sigma_A|s| \ge (1 - \sigma_A^2)u > 0$.
+
+If $E = \emptyset$, each $x \in (a,b)$ is admissible. On some interval $[b - \eta, b]$ the walls
+are linear with slopes $\lambda' > \mu'$, because $g$ decreases to $0$. For $x$ close to $b$ the
+four abscissas lie in $(b - \eta, b]$, since $E = \emptyset$ and $|s| \le \sigma_A u \to 0$. The
+computation of (1), with $b$ in place of $a$, gives $(1 + \lambda'\mu')u = (\lambda' - \mu')(b -
+x)$ and $H(x) = (\lambda' - \mu')u > 0$. We take such an $x > a + r$ as $z_e$.
+\end{proof}
+
+\begin{lemma}[Guard]\label{lem:chainguard}
+Let $Z_0 = [a + r, b - r]$; it is not empty by (H2). For each $x \in Z_0$, $(P_1, P_4)$ is a neck
+pair of $P$. So $v(x) \ge \nu$ and $u(x) \ge \nu/\sqrt{1 + \sigma_A^2}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:chainleft}, $x - s > a$, and $x - s \le b - r + \sigma_A u_{\max} < b$ by (H3).
+So $P_1$ is a point of the lower graph and $P_4$ a point of the upper graph, neither of them a
+tip, and $P_1 \ne P_4$. One of the two arcs of $P$ between $P_1$ and $P_4$ contains the left tip,
+the other the right tip. Their distances from $P_1$ are at least $x - a \ge r$ and $b - x \ge r$,
+and $r = D/4$. So $(P_1, P_4)$ is a neck pair (Definition~\ref{def:neck}), and $\nu \le |P_1 -
+P_4| = v(x)$.
+\end{proof}
+
+The guard does not need $P_2$ and $P_3$ on $P$, so it holds also at points of $Z_0$ that are not
+admissible.
+
+\subsection*{The step bound}
+Let $c = \sigma_B/(1 - \sigma_A\sigma_B)$.
+
+\begin{lemma}[Chain identity]\label{lem:chainid}
+For $x \in (a,b)$ and $y = x + u(x)$,
+\[
+u(y) - u(x) = -H(x) + f_B(y - s(y)) - f_B(y - s(x)).
+\]
+\end{lemma}
+
+\begin{proof}
+The equation $F_y(u(y)) = 0$ says $f_A(y) + u(y) = f_B(y - s(y))$. Subtract the definition of
+$H(x)$.
+\end{proof}
+
+\begin{lemma}\label{lem:chainkey}
+Let $x \in (a,b)$, $y = x + u(x)$, $u = u(x)$, $u' = u(y)$ and $\omega = \omega((x, y + u'))$.
+Then
+\[
+|u' - u + H(x)| \le \sigma_B\bigl(\sigma_A|u' - u| + \omega\min(u, u')\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:chainid}, the left side is at most $\sigma_B|s(y) - s(x)|$. If $u' = 0$, then
+$s(y) = 0$ and $|s(x)| \le \sigma_A u = \sigma_A|u' - u|$. Let $u' > 0$. The numbers $p = s(x)/u$
+and $q = s(y)/u'$ are the means of $f_A'$ on $(x,y)$ and on $(y, y + u')$. For almost all $t_1 \in
+(x,y)$ and $t_2 \in (y, y + u')$ we have $|f_A'(t_2) - f_A'(t_1)| \le \omega$, so $|q - p| \le
+\omega$. Also $|p|, |q| \le \sigma_A$. Now $s(y) - s(x) = qu' - pu = (q - p)u' + p(u' - u) = (q -
+p)u + q(u' - u)$, so $|s(y) - s(x)| \le \sigma_A|u' - u| + \omega\min(u, u')$.
+\end{proof}
+
+\begin{proposition}[Step bound]\label{prop:stepbound}
+In the notation of Lemma~\ref{lem:chainkey}:
+\begin{enumerate}
+\item if $H(x) < 0$, then $u' \ge u/(1 + c\omega)$;
+\item if $H(x) \ge 0$, then $u' \le u(1 + c\omega)$;
+\item if $\omega = 0$, then $H(x) < 0$ implies $u' > u$, and $H(x) \ge 0$ implies $u' \le u$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $u' \le u$. Lemma~\ref{lem:chainkey} gives $u - u' = H(x) - (u' - u + H(x)) \le H(x) +
+\sigma_A\sigma_B(u - u') + \sigma_B\omega u'$, so $(1 - \sigma_A\sigma_B)(u - u') \le H(x) +
+\sigma_B\omega u' < \sigma_B\omega u'$, that is $u < u'(1 + c\omega)$. (2) Let $u' > u$. Then $u' -
+u = -H(x) + (u' - u + H(x)) \le \sigma_A\sigma_B(u' - u) + \sigma_B\omega u$, so $(1 -
+\sigma_A\sigma_B)(u' - u) \le \sigma_B\omega u$. (3) If $\omega = 0$, the inequality in (1) reads
+$(1 - \sigma_A\sigma_B)(u - u') < 0$, which contradicts $u' \le u$; and (2) gives $u' \le u$.
+\end{proof}
+
+The constant $c$ is sharp in (1). Let $x = 0$, let $f_A$ have slope $-\sigma_A$ on $(-\infty, 1]$
+and slope $\omega - \sigma_A$ after $1$, with $f_A(0) = 0$, and let $f_B$ have slope $-\sigma_B$
+and then $+\sigma_B$, through $(\sigma_A, 1)$ and $(1 + \sigma_A, 1 - \sigma_A + \varepsilon)$.
+Then $u(0) = 1$, $H(0) = -\varepsilon$, and $u(1) \to 1/(1 + c\omega)$ as $\varepsilon \to 0$.
+This example consists of two local walls; it does not show that the constant $\Lambda^*$ of
+Theorem~\ref{thm:chain} is sharp.
+
+\subsection*{Proof of Theorem~\ref{thm:chain}}
+Let $z_e$ be as in Lemma~\ref{lem:chainends}(2) and $J = [a + r, \min(b - r, z_e)]$. Then $J$ is a
+nonempty interval, and each point of $J$ is admissible.
+
+\emph{Case 0: $H$ has a zero $x_0 \in J$.} By Lemmas~\ref{lem:chainleft} and~\ref{lem:chainguard},
+the square at $x_0$ is inscribed and has side $v(x_0) \ge \nu$.
+
+Otherwise $H$ has one sign on $J$.
+
+\emph{Case A: $H < 0$ on $J$.} Then $z_e > b - r$, because otherwise $z_e \in J$ and $H(z_e) > 0$.
+So $J = Z_0$ and $H(b - r) < 0 < H(z_e)$. Let $x^*$ be the least zero of $H$ in $(b - r, z_e)$.
+Then $H < 0$ on $[a + r, x^*)$, and the square at $x^*$ is inscribed. Let $\varphi(t) = t + u(t)$;
+it is continuous, and $\varphi(a) = a$. Put $y_0 = x^*$. While $y_j > b - r$, choose $y_{j+1} \in
+(a, y_j)$ with $\varphi(y_{j+1}) = y_j$; it exists by the intermediate value theorem, since
+$\varphi(a) = a < y_j < \varphi(y_j)$. While $y_{j+1} \ge b - r$, the step $y_j - y_{j+1} =
+u(y_{j+1})$ is at least $\min_{[b - r, x^*]} u > 0$, so the chain stops at a finite index $n$, the
+first with $y_n \le b - r$. Each step is at most $u_{\max}$, so $y_n > b - r - u_{\max} \ge a + r$
+by (H2), and $y_n \in Z_0$. So $y_1, \dots, y_n \in [a + r, x^*)$, and $H(y_{j+1}) < 0$ for $0 \le
+j \le n - 1$. Proposition~\ref{prop:stepbound}(1) with $x = y_{j+1}$ and $y = y_j$ gives $u(y_j)
+\ge u(y_{j+1})/(1 + c\omega_j)$, where $\omega_j = \omega(W_j)$, $W_j = (y_{j+1}, y_{j-1})$ and
+$y_{-1} = x^* + u(x^*) \le b$. Hence
+\[
+u(x^*) \ge u(y_n)\prod_{j=0}^{n-1}(1 + c\omega_j)^{-1} \ge u(y_n)\,e^{-c\sum_j\omega_j}.
+\]
+
+\emph{Case B: $H > 0$ on $J$.} Then $H(a + r) > 0$, and $H < 0$ near $a$ by
+Lemma~\ref{lem:chainends}(1). So the zeros of $H$ in $(a, a + r]$ form a nonempty compact set, and
+it has a largest element $x^* < a + r$. Then $H > 0$ on $(x^*, a + r]$, and the square at $x^*$ is
+inscribed. Put $x_0 = x^*$ and $x_{j+1} = x_j + u(x_j)$ while $x_j < a + r$. Each step is at least
+$\min_{[x^*, a + r]} u > 0$, so the chain stops at a finite index $n$, the first with $x_n \ge a +
+r$. Since $x_{n-1} < a + r$, we get $x_n < a + r + u_{\max} \le b - r$ by (H2), so $x_n \in Z_0$.
+For $j \le n - 1$, $H(x_j) \ge 0$. Proposition~\ref{prop:stepbound}(2) with $x = x_j$ gives
+$u(x_{j+1}) \le u(x_j)(1 + c\omega_j)$, where $\omega_j = \omega(W_j)$ and $W_j = (x_j, x_{j+2})$,
+with $x_{n+1} = x_n + u(x_n) < a + r + 2u_{\max} \le b$ by (H3) and (H2). Hence
+\[
+u(x^*) \ge u(x_n)\prod_{j=0}^{n-1}(1 + c\omega_j)^{-1} \ge u(x_n)\,e^{-c\sum_j\omega_j}.
+\]
+
+\emph{Overlap of the windows.} In both cases the chain points are strictly monotone, and $W_j$ is
+the open interval between the chain points of index $j+1$ and $j-1$ (Case A) or $j$ and $j+2$
+(Case B). Two windows whose indices differ by $2$ or more are disjoint, so each kink lies in at
+most two windows. All windows lie in $(a,b)$, so only kinks of $f_A$ in $(a,b)$ count, and
+$\sum_j\omega_j \le 2\tau_A$.
+
+\emph{Conclusion.} Let $x_{\mathrm{land}} = y_n$ in Case A and $x_{\mathrm{land}} = x_n$ in Case B.
+By Lemma~\ref{lem:chainguard}, $u(x_{\mathrm{land}}) \ge \nu/\sqrt{1 + \sigma_A^2}$. So the
+inscribed square at $x^*$ has side
+\[
+v(x^*) \ge u(x^*) \ge e^{-2c\tau_A}\,\frac{\nu}{\sqrt{1 + \sigma_A^2}} = \Lambda^*\nu.
+\]
+In Case 0 the side is at least $\nu \ge \Lambda^*\nu$.
+
+\emph{One segment.} Let $f_A$ be linear on $[a,b]$ with slope $\lambda$. Then every $\omega_j = 0$,
+and Proposition~\ref{prop:stepbound}(3) gives $u(x^*) \ge u(x_{\mathrm{land}})$ in Cases A and B.
+At $x^*$ and at $x_{\mathrm{land}}$ we have $x + u(x) \le b$ (since $x^*$ is admissible,
+$y_{n-1} \le b$ and $x_{n+1} \le b$), so $s = \lambda u$ there and $v = u\sqrt{1 + \lambda^2}$.
+Hence $v(x^*) \ge v(x_{\mathrm{land}}) \ge \nu$. In Case 0 the side is at least $\nu$ directly.
+
+\emph{The polygons $P_\varepsilon$.} Let $f_A = -\varepsilon\phi_A$ and $f_B =
+\varepsilon\phi_B$. Then $f_A < f_B$ on $(a,b)$, the graphs meet only at $a$ and $b$, and
+$P_\varepsilon$ is a pointed two-graph polygon. The numbers $\sigma_A$, $\sigma_B$, $\tau_A$ and
+$M$ are $\varepsilon$ times constants, so (H1) holds for small $\varepsilon$. Since $b - a \le D
+\le \sqrt{(b - a)^2 + O(\varepsilon^2)}$, we have $b - a - 2r \to (b - a)/2$ and $r \to (b - a)/4$,
+while $u_{\max} = O(\varepsilon)$; so (H2) and (H3) hold for small $\varepsilon$. Finally
+$\sigma_A^2$ and $\sigma_B\tau_A$ are $O(\varepsilon^2)$, so $\Lambda^* = 1 - O(\varepsilon^2)$ and
+$s \ge \nu(1 - O(\varepsilon^2))$. \qed
+
+Random tests (the step bound in exact rational arithmetic on $40\,000$ pairs of walls, and the
+chain argument on $500$ thin polygons) found no violation, and in about $4\,000$ polygons that
+satisfy (H1), (H2) and $u_{\max} > r$ the conclusion still held, so (H3) may not be needed.
+
+\section{Map of the formalization}\label{app:lean}
+
+The table lists each result of this note with its status, the Lean name and the file in the
+directory \texttt{InscribedSquare/Proofs/} of~\cite{LeanCode}; the conjecture is in \texttt{InscribedSquare/Conjectures/}. Build the code with \texttt{lake exe cache
+get}, \texttt{lake build}, and print the axioms of every theorem in the table with \texttt{lake env
+lean Axioms.lean}. Every proved theorem uses only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The Lean statements use a parametrization $\varphi$ of period $1$; the text of
+each result above says how the statement in Lean relates to the statement in the note.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright}p{0.2\textwidth}>{\raggedright}p{0.36\textwidth}>{\raggedright}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
+\toprule
+result & Lean name & file & status \\
+\midrule
+\endhead
+Prop.~\ref{prop:basic}(1) & \lean{neckWidth\_pos} & \texttt{NeckReduction} & Lean \\
+Prop.~\ref{prop:basic}(2) & \lean{neckWidth\_le\_side} & \texttt{NeckGuard} & Lean \\
+Prop.~\ref{prop:basic}(3) & \lean{isNeckPair\_of\_guard} & \texttt{NeckGuard} & Lean \\
+Prop.~\ref{prop:basic}(4), $\alpha = 1/4$ & \lean{neckWidth\_le\_quarter\_diam} & \texttt{NeckGuard} & Lean \\
+Lemma~\ref{lem:stable} & \lean{neckPair\_norm\_lower\_bound} & \texttt{NeckReduction} & Lean \\
+Theorem~\ref{thm:reduction} & \lean{toeplitz\_of\_neck\_bound} & \texttt{NeckReduction} & Lean, with hypothesis (A) \\
+limit step of Thm.~\ref{thm:reduction} & \lean{hasInscribedSquare\_of\_tendsto} & \texttt{ToeplitzReduction} & Lean \\
+Conjecture~\ref{conj:main} & \lean{neck\_bound} & \texttt{NeckSquares} & open (\texttt{sorry}) \\
+Theorem~\ref{thm:convex}(1) & \lean{neckWidth\_le\_longSide\_of\_convex} & \texttt{ConvexSquareNeck} & Lean \\
+Theorem~\ref{thm:convex}(2) & \lean{neckWidth\_le\_side\_of\_square\_of\_convex} & \texttt{ConvexSquareNeck} & Lean \\
+Theorem~\ref{thm:convex}(3) & \lean{exists\_square\_neckWidth\_le\_of\_convex} & \texttt{ConvexSquareNeck} & Lean \\
+Lemma~\ref{lem:corner} & \lean{not\_beyond\_corner} & \texttt{ConvexSquareNeck} & Lean \\
+width bound (Sec.~\ref{sec:convex}) & \lean{neckWidth\_le\_width} & \texttt{ConvexSquareNeck} & Lean \\
+theorem of Emch & \lean{hasInscribedSquare\_of\_convex} & \texttt{ConvexSquare} & Lean \\
+Lemma~\ref{lem:straight} & \lean{exists\_square\_straight\_wall} & \texttt{StraightWallSquare} & Lean \\
+Lemma~\ref{lem:slab} & \lean{exists\_square\_slab} & \texttt{SlabSquare} & Lean \\
+Lemma~\ref{lem:funnel} & \lean{exists\_square\_funnel} & \texttt{FunnelSquare} & Lean \\
+Lemma~\ref{lem:bandend} & \lean{exists\_square\_band\_end} & \texttt{BandEndSquare} & Lean \\
+first-exit lemmas & \lean{exists\_first\_zero\_of\_two}, \lean{exists\_first\_exit} & \texttt{FirstExit} & Lean \\
+Lemma~\ref{thm:safe} & \lean{safe\_disk}, \lean{at\_most\_one\_vertex} & \texttt{SafeDisk} & Lean \\
+Prop.~\ref{prop:wedge}(1)--(3) & \lean{thin\_triangle\_squares\_far\_from\_necks} & \texttt{ThinTriangle} & Lean \\
+Prop.~\ref{prop:wedge}, step (3) & \lean{not\_square\_subset\_two\_lines} & \texttt{SquareOnTwoLines} & Lean \\
+Theorem~\ref{thm:pm} & --- & --- & by hand; exact and interval arithmetic \\
+Theorem~\ref{thm:chain} & --- & --- & by hand; App.~\ref{app:chain} \\
+\bottomrule
+\end{longtable}
+}
 
 \begin{thebibliography}{99}
 \bibitem{AkopyanAvvakumov} A.~Akopyan and S.~Avvakumov, Any cyclic quadrilateral can be
@@ -1034,11 +1317,11 @@ Math. Soc.} 375 (2022), no.~9, 6255--6280, doi:10.1090/tran/8649, arXiv:1001.018
 \bibitem{Meyerson} M.~D.~Meyerson, Balancing acts, \emph{Topology Proc.} 6 (1981), 59--75.
 \bibitem{Pak} I.~Pak, The discrete square peg problem, preprint, 2008, arXiv:0804.0657.
 \bibitem{Paloviita} O.~Paloviita, Inscribed squares can be small: a counterexample to the big peg
-conjecture, preprint, 2026, \url{https://github.com/ollipal/small-inscribed-squares}, commit
-\texttt{4e5dbca}.
-\bibitem{PaloviitaTrapped} O.~Paloviita, The trapped ball: a conjecture on the size of inscribed
-squares, note, November 2026, file \texttt{paper/conjecture.pdf} in
-\url{https://github.com/ollipal/small-inscribed-squares}, commit \texttt{4e5dbca}.
+conjecture, preprint, 2026, \url{https://github.com/ollipal/small-inscribed-squares/tree/v2.0}
+(tag \texttt{v2.0}, commit \texttt{86a6af9}).
+\bibitem{PaloviitaTrapped} O.~Paloviita, The size of inscribed squares in polygons and
+quasicircles: two conjectures, note, November 2026, file \texttt{paper/conjecture.pdf} in
+\url{https://github.com/ollipal/small-inscribed-squares/tree/v2.0} (tag \texttt{v2.0}).
 \bibitem{PTO} V.~H.~Pettersson, H.~A.~Tverberg and P.~R.~J.~\"Osterg\aa rd, A note on Toeplitz'
 conjecture, \emph{Discrete Comput. Geom.} 51 (2014), no.~3, 722--728,
 doi:10.1007/s00454-014-9578-5.

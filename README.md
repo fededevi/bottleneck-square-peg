@@ -1,19 +1,30 @@
-# The bottleneck conjecture for inscribed squares
+# The bottleneck conjecture for inscribed squares (retracted)
 
-A conjecture on the size of inscribed squares, a Lean 4 proof that it implies the square peg
-theorem of Toeplitz, and Lean proofs of several cases.
+> **Retraction (2026-11-30).** The bottleneck conjecture of this repository is **false**.
+> O. Paloviita found polygons with s/ν < 0.0066 and reported them in
+> [issue #1](https://github.com/fededevi/bottleneck-square-peg/issues/1). A family built on his
+> hub polygons has s/ν → 0, so the conjecture fails for every constant c > 0; see Section
+> "The conjecture is false" of the paper and `data/`. The proved results below do not depend on
+> the conjecture and remain valid. The repository is kept as a record.
+
+
+A refuted conjecture on the size of inscribed squares, with the results that remain: a Lean 4
+proof that a size bound of this kind would imply the square peg theorem of Toeplitz, a sharp Lean
+theorem for convex curves, and other proved cases.
 
 **Paper:** [paper/paper.pdf](paper/paper.pdf) (LaTeX source [paper/paper.tex](paper/paper.tex)).
 
-**The bottleneck conjecture.** There is `c > 0` such that each Jordan curve has an inscribed
-square with side at least `c` times its *bottleneck width*: the smallest distance between two
-points of the curve that separate two large parts of it. A thin rectangle shows `c ≤ 1`, and an
-adversarial search found no polygon with ratio below 1.
+**The bottleneck conjecture (false).** It said: there is `c > 0` such that each Jordan curve has
+an inscribed square with side at least `c` times its *bottleneck width*, the smallest distance
+between two points of the curve that separate two large parts of it. Our adversarial search found
+no counterexample, but it never tried a long arm with nearly parallel walls. Such arms make the
+bottleneck width large and carry no square; this is how the counterexamples work.
 
-**Why it matters.** The Lean theorem `toeplitz_of_neck_bound` shows that the conjecture for
-smooth curves already implies the square peg theorem for all Jordan curves, including non-smooth
-ones. It takes the classical approximation of a Jordan curve by smooth Jordan curves as a
-hypothesis.
+**What remains.** The Lean theorem `toeplitz_of_neck_bound` shows that the conjecture for smooth
+curves would imply the square peg theorem for all Jordan curves; since the conjecture is false,
+this gives nothing by itself, but the same argument works for any size bound that survives uniform
+approximation. The theorem for convex curves (each inscribed square has side at least the
+bottleneck width, sharp) and the other proved results below are unaffected.
 
 Read [`NOTE.md`](NOTE.md) for the definitions, the results, the evidence and what is open. A paper in the arXiv style is in [`paper/paper.pdf`](paper/paper.pdf) (source: `paper/paper.tex`; build it with `tectonic paper/paper.tex`).
 

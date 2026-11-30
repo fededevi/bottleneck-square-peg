@@ -1,4 +1,12 @@
-# The bottleneck conjecture for inscribed squares
+# The bottleneck conjecture for inscribed squares (retracted)
+
+> **Retraction (2026-11-30).** The bottleneck conjecture of this repository is **false**.
+> O. Paloviita found polygons with s/ν < 0.0066 and reported them in
+> [issue #1](https://github.com/fededevi/bottleneck-square-peg/issues/1). A family built on his
+> hub polygons has s/ν → 0, so the conjecture fails for every constant c > 0; see Section
+> "The conjecture is false" of the paper and `data/`. The proved results below do not depend on
+> the conjecture and remain valid. The repository is kept as a record.
+
 
 Federico Devigili, 2026. Written with the help of AI tools. The Lean code is checked by Lean;
 the results marked "by hand" are not peer reviewed. The paper `paper/paper.pdf` is the main
@@ -97,7 +105,7 @@ corner of an inscribed rectangle in both directions.
   error; exact arithmetic covers 30 ≤ m ≤ 399 and interval arithmetic covers m ≥ 400. P(m) is a
   simple polygon for every real m ≥ 400 (signs of polynomials in m). For P(m) the ratio s/ν is
   about 16, so this family is far from extremal.
-- **Claim, with a proof sketch only:** a chain theorem for thin polygons that are monotone in
+- **Conjecture, with a proof strategy that misses one step:** a chain statement for thin polygons that are monotone in
   some direction and have pointed ends: s ≥ ν (1 − O(ε²)), where ε is the relative width.
 - **A localization idea** (not in the paper): for a set K whose points are closer than s, the
   inscribed squares of side greater than s with a vertex in K are the crossings of the curve

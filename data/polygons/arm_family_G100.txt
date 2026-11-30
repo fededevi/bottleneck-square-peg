@@ -1,0 +1,17 @@
+# G(100): Paloviita hub polygon H(m) with the upper-left room drawn out into an arm (data/scripts/family.py), m = 100
+-11000 15
+-15 8
+-128 -21
+-561 -2
+-594 -584
+39 -587
+12 -95
+41 -12
+55 -696
+649 -803
+638 14
+71 11
+-10 101
+25 606
+-12600 318
+-25200 262

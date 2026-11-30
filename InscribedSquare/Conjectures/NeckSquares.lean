@@ -13,8 +13,14 @@ open Complex
 
 namespace InscribedSquare
 
-/-- **The neck bound (the bottleneck conjecture).** There is `c > 0` such that each smooth
-Jordan curve `γ` has an inscribed square with `‖w‖ ≥ c * neckWidth (1/4) γ`.
+/-- **The neck bound (the bottleneck conjecture). This statement is false.** It says: there is
+`c > 0` such that each smooth Jordan curve `γ` has an inscribed square with
+`‖w‖ ≥ c * neckWidth (1/4) γ`.
+
+- **Refuted.** Polygons of O. Paloviita have a side below `0.0066` times the neck width, and a
+  family built on them has a ratio that tends to `0`. Rounding the corners gives smooth curves with
+  the same property. See the section "The conjecture is false" of `paper/paper.tex` and `data/`.
+  The statement stays here, with `sorry`, only as a record; do not use it as a hypothesis.
 
 - The README and the paper state the conjecture for all Jordan curves. This form is for smooth
   curves. By `toeplitz_of_neck_bound`, this form already implies the square peg theorem for all

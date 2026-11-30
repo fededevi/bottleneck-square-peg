@@ -4,6 +4,11 @@ paloviita_P30.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 30
 paloviita_P100.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 100
 paloviita_P1000.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 1000
 paloviita_P10000.txt	known	O. Paloviita's three-room 13-gon P(m) with m = 10000
+paloviita_H30.txt	known	O. Paloviita's hub 16-gon H(m) with m = 30 (O. Paloviita, tag v2.0, Theorem 1)
+paloviita_H100.txt	known	O. Paloviita's hub 16-gon H(m) with m = 100 (O. Paloviita, tag v2.0, Theorem 1)
+paloviita_H1000.txt	known	O. Paloviita's hub 16-gon H(m) with m = 1000 (O. Paloviita, tag v2.0, Theorem 1)
+paloviita_H10000.txt	known	O. Paloviita's hub 16-gon H(m) with m = 10000 (O. Paloviita, tag v2.0, Theorem 1)
+paloviita_arm16.txt	counterexample to the sharp form	O. Paloviita's 16-gon quasi_prod_K2best_best (O. Paloviita, tag v2.0, quasi_prod_K2best_best, Remark after the sharp three-point conjecture)
 rectangle_10x1.txt	sharpness	the thin rectangle 10 x 1: s = nu = 1 (a sliding family of squares)
 adversary_family_beads.txt	adversary family	best polygon of the family "beads": disks joined by corridors
 adversary_family_fractal.txt	adversary family	best polygon of the family "fractal": Koch curves and rough blobs
@@ -38,3 +43,8 @@ census_chamber_F.txt	census sample	census polygon; first case of the procedure: 
 census_G6_blob.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random blob
 census_G6_star_1.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random star
 census_G6_star_2.txt	census sample	census polygon; first case of the procedure: G6 only (finite check); a random star
+arm_family_G100.txt	counterexample family	G(m) with m = 100: the hub family H(m) of O. Paloviita with one room drawn out into a long arm and one hub vertex moved; s < 69 and nu >= 2.7m for m >= 346026
+arm_family_G300.txt	counterexample family	G(m) with m = 300: the hub family H(m) of O. Paloviita with one room drawn out into a long arm and one hub vertex moved; s < 69 and nu >= 2.7m for m >= 346026
+arm_family_G1000.txt	counterexample family	G(m) with m = 1000: the hub family H(m) of O. Paloviita with one room drawn out into a long arm and one hub vertex moved; s < 69 and nu >= 2.7m for m >= 346026
+arm_family_G10000.txt	counterexample family	G(m) with m = 10000: the hub family H(m) of O. Paloviita with one room drawn out into a long arm and one hub vertex moved; s < 69 and nu >= 2.7m for m >= 346026
+arm_family_G1000000.txt	counterexample family	G(m) with m = 1000000: the hub family H(m) of O. Paloviita with one room drawn out into a long arm and one hub vertex moved; s < 69 and nu >= 2.7m for m >= 346026
